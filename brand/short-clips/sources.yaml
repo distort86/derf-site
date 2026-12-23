@@ -1,0 +1,9 @@
+# Auto-catalog from derfband.com gallery (fresh, ranked VK/YouTube uploads).
+version: 2
+catalog:
+  auto: true
+  cache_hours: 24
+  media_list_url: https://derfband.com/api/v1/media/list?lang=en&media_type=video
+rotation: []
+published: []
+candidates: []

@@ -1,0 +1,36 @@
+{
+  "result": {
+    "id": "17900000000000000",
+    "url": "https://www.instagram.com/reel/DhNzdj8Ov6G/"
+  },
+  "steps": [
+    {
+      "method": "POST",
+      "url_contains": "/media",
+      "json": {
+        "id": "18000000000000000",
+        "uri": "https://rupload.facebook.com/ig-api-upload/v21.0/18000000000000000"
+      }
+    },
+    {
+      "method": "POST",
+      "url_contains": "rupload.facebook.com/ig-api-upload",
+      "json": {"success": true, "message": "Upload successful."}
+    },
+    {
+      "method": "GET",
+      "url_contains": "18000000000000000",
+      "json": {"id": "18000000000000000", "status_code": "FINISHED"}
+    },
+    {
+      "method": "POST",
+      "url_contains": "media_publish",
+      "json": {"id": "17900000000000000"}
+    },
+    {
+      "method": "GET",
+      "url_contains": "17900000000000000",
+      "json": {"id": "17900000000000000", "permalink": "https://www.instagram.com/reel/DhNzdj8Ov6G/"}
+    }
+  ]
+}

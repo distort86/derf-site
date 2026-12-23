@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Run brand/short-clips CLI from the repository root.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+export PYTHONPATH="${ROOT}/brand/short-clips:${ROOT}/tools:${PYTHONPATH:-}"
+DERF_UPLOAD_ENV="${HOME}/.config/derf/upload-short.env"
+if [[ -f "${DERF_UPLOAD_ENV}" ]]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "${DERF_UPLOAD_ENV}"
+  set +a
+fi
+LOCAL_VENV="${ROOT}/brand/short-clips/.venv/bin/python3"
+BACKEND_VENV="${ROOT}/backend/.venv/bin/python3"
+if [[ -x "${LOCAL_VENV}" ]]; then
+  PYTHON="${LOCAL_VENV}"
+elif [[ -x "${BACKEND_VENV}" ]]; then
+  PYTHON="${BACKEND_VENV}"
+else
+  PYTHON="python3"
+fi
+exec "${PYTHON}" "${ROOT}/brand/short-clips/short-clips" "$@"

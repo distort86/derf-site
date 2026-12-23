@@ -1,0 +1,57 @@
+{
+  "result": {
+    "id": "7721787910466456854",
+    "url": "https://www.tiktok.com/@derfmusic/video/7721787910466456854"
+  },
+  "steps": [
+    {
+      "method": "POST",
+      "url_contains": "oauth/token",
+      "json": {
+        "access_token": "act.test-token",
+        "refresh_token": "rft.test-token",
+        "expires_in": 86400,
+        "token_type": "Bearer"
+      }
+    },
+    {
+      "method": "POST",
+      "url_contains": "creator_info/query",
+      "json": {
+        "data": {
+          "creator_username": "derfmusic",
+          "privacy_level_options": ["PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "SELF_ONLY"]
+        },
+        "error": {"code": "ok", "message": ""}
+      }
+    },
+    {
+      "method": "POST",
+      "url_contains": "publish/video/init",
+      "json": {
+        "data": {
+          "publish_id": "v_pub_file~v2-1.123456789",
+          "upload_url": "https://open-upload.tiktokapis.com/video/?upload_id=67890&upload_token=Xza123"
+        },
+        "error": {"code": "ok", "message": ""}
+      }
+    },
+    {
+      "method": "PUT",
+      "url_contains": "open-upload.tiktokapis.com/video",
+      "status": 201,
+      "json": {}
+    },
+    {
+      "method": "POST",
+      "url_contains": "publish/status/fetch",
+      "json": {
+        "data": {
+          "status": "PUBLISH_COMPLETE",
+          "publicaly_available_post_id": [7721787910466456854]
+        },
+        "error": {"code": "ok", "message": ""}
+      }
+    }
+  ]
+}

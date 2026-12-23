@@ -1,0 +1,14 @@
+node_modules/
+.next/
+__pycache__/
+*.pyc
+tmp.pbm
+.env
+.env.local
+coverage/
+.venv/
+brand/short-clips/schedule.generated.yaml
+brand/short-clips/sources.generated.yaml
+brand/short-clips/.cache/
+brand/short-clips/.preview/
+brand/short-clips/.venv/

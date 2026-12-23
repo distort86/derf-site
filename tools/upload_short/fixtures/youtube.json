@@ -1,0 +1,40 @@
+{
+  "result": {
+    "id": "lLxjmOW54KY",
+    "url": "https://youtube.com/shorts/lLxjmOW54KY"
+  },
+  "steps": [
+    {
+      "method": "POST",
+      "url_contains": "oauth2.googleapis.com/token",
+      "json": {"access_token": "ya29.test-token", "expires_in": 3600, "token_type": "Bearer"}
+    },
+    {
+      "method": "POST",
+      "url_contains": "upload/youtube/v3/videos",
+      "status": 200,
+      "headers": {"Location": "https://www.googleapis.com/upload/youtube/v3/videos?upload_id=session-1"},
+      "json": {}
+    },
+    {
+      "method": "PUT",
+      "url_contains": "upload_id=session-1",
+      "status": 201,
+      "json": {"id": "lLxjmOW54KY", "status": {"uploadStatus": "uploaded"}}
+    },
+    {
+      "method": "GET",
+      "url_contains": "youtube/v3/videos",
+      "json": {
+        "items": [
+          {"id": "lLxjmOW54KY", "processingDetails": {"processingStatus": "succeeded"}}
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "url_contains": "thumbnails/set",
+      "json": {"items": [{"default": {"url": "https://i.ytimg.com/vi/lLxjmOW54KY/default.jpg"}}]}
+    }
+  ]
+}

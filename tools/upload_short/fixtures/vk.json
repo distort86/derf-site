@@ -1,0 +1,39 @@
+{
+  "result": {
+    "id": "-211531138_456239193",
+    "url": "https://vkvideo.ru/clip-211531138_456239193"
+  },
+  "steps": [
+    {
+      "method": "POST",
+      "url_contains": "shortVideo.create",
+      "json": {
+        "response": {
+          "owner_id": -211531138,
+          "video_id": 456239193,
+          "upload_url": "https://ovu.mycdn.me/upload.do?sig=clip"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "url_contains": "ovu.mycdn.me/upload.do",
+      "json": {"video_hash": "abc123", "owner_id": -211531138, "video_id": 456239193}
+    },
+    {
+      "method": "POST",
+      "url_contains": "shortVideo.encodeProgress",
+      "json": {"response": {"percents": 100, "is_ready": true}}
+    },
+    {
+      "method": "POST",
+      "url_contains": "shortVideo.edit",
+      "json": {"response": {"success": 1}}
+    },
+    {
+      "method": "POST",
+      "url_contains": "shortVideo.publish",
+      "json": {"response": {"video": {"owner_id": -211531138, "id": 456239193}}}
+    }
+  ]
+}
