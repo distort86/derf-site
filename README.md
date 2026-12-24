@@ -264,6 +264,12 @@ Private / Internal Use
 
 ---
 
+## 📺 Daily concert shorts
+
+Platform upload (`upload-short`), secrets, and wave publishing: [`docs/short-clips-publish.md`](docs/short-clips-publish.md).
+
+---
+
 ## ✅ CI
 
 GitHub Actions workflow runs on every push and pull request:

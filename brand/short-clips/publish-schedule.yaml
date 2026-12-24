@@ -1,10 +1,10 @@
-# Wave publishing: anchor day posts TikTok; other platforms follow.
+# Same-day wave: anchor day posts one new short on every platform.
 version: 1
 duration_sec: 35
 primary_platform: tiktok
 set_dir_template: "/tmp/derf-short-clips/{week_id}/{anchor}"
 wave:
   tiktok: 0
-  youtube: 1
-  vk: 2
-  instagram: 3
+  youtube: 0
+  vk: 0
+  instagram: 0
