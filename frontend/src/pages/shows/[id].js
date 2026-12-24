@@ -101,6 +101,13 @@ export default function ShowDetailPage() {
   )
 }
 
+export async function getStaticPaths() {
+  return {
+    paths: [],
+    fallback: 'blocking',
+  }
+}
+
 export async function getStaticProps({ locale }) {
   return {
     props: {
