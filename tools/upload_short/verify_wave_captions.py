@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+# Script execution puts this package directory on sys.path[0] and shadows stdlib ``http``.
+_script_dir = Path(__file__).resolve().parent
+if sys.path and Path(sys.path[0]).resolve() == _script_dir:
+    sys.path.pop(0)
+
 import argparse
 import json
 import re
-import sys
 import urllib.request
-from pathlib import Path
 from typing import Any
 
 from upload_short.errors import UploadError
