@@ -16,8 +16,12 @@ if [[ -f "${IG_ENV_FILE:-$HOME/.config/instagram-mcp-ai/.env}" ]]; then
   source "${IG_ENV_FILE:-$HOME/.config/instagram-mcp-ai/.env}"
   set +a
 fi
-CLIENT_ID="${IG_APP_ID:-1701007714742061}"
-CONFIG_ID="${META_FB_LOGIN_CONFIG_ID:-1529304759060983}"
+CLIENT_ID="${IG_APP_ID:-}"
+CONFIG_ID="${META_FB_LOGIN_CONFIG_ID:-}"
+if [[ -z "$CLIENT_ID" || -z "$CONFIG_ID" ]]; then
+  echo "Set IG_APP_ID and META_FB_LOGIN_CONFIG_ID in ${IG_ENV_FILE:-$HOME/.config/instagram-mcp-ai/.env}" >&2
+  exit 1
+fi
 NEXT=$(STATE="$STATE" SCOPE="$SCOPE" CLIENT_ID="$CLIENT_ID" CONFIG_ID="$CONFIG_ID" python3 -c "
 import os, urllib.parse
 state = os.environ['STATE']

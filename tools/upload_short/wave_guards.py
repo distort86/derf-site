@@ -30,7 +30,12 @@ def require_single_youtube_upload(*, clip_uid: str) -> None:
         line = line.strip()
         if not line:
             continue
-        row = json.loads(line)
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(row, dict):
+            continue
         if str(row.get("platform") or "").lower() != "youtube":
             continue
         if str(row.get("clip_uid") or "") == uid:

@@ -1,41 +1,41 @@
 version: 1
-week_start: '2026-12-23'
+week_start: '2026-12-24'
 primary_platform: tiktok
 wave:
   tiktok: 0
-  youtube: 1
-  vk: 2
-  instagram: 3
+  youtube: 0
+  vk: 0
+  instagram: 0
 tasks:
-- date: '2026-12-23'
+- date: '2026-12-24'
   platform: tiktok
-  clip_uid: e47fa56f43b5207d
-  song: Memory
-  file: 01-memory.mp4
-  set_dir: /tmp/derf-short-clips/2026-12-23/2026-12-23
-  anchor_date: '2026-12-23'
+  clip_uid: 3eeb0d846e514f7a
+  song: Vollständig
+  file: 01-save-your-life-2024-10-27.mp4
+  set_dir: /tmp/derf-short-clips/2026-12-24/2026-12-24
+  anchor_date: '2026-12-24'
   primary: true
 - date: '2026-12-24'
   platform: youtube
-  clip_uid: e47fa56f43b5207d
-  song: Memory
-  file: 01-memory.mp4
-  set_dir: /tmp/derf-short-clips/2026-12-23/2026-12-23
-  anchor_date: '2026-12-23'
+  clip_uid: 3eeb0d846e514f7a
+  song: Vollständig
+  file: 01-save-your-life-2024-10-27.mp4
+  set_dir: /tmp/derf-short-clips/2026-12-24/2026-12-24
+  anchor_date: '2026-12-24'
   primary: false
-- date: '2026-12-25'
+- date: '2026-12-24'
   platform: vk
-  clip_uid: e47fa56f43b5207d
-  song: Memory
-  file: 01-memory.mp4
-  set_dir: /tmp/derf-short-clips/2026-12-23/2026-12-23
-  anchor_date: '2026-12-23'
+  clip_uid: 3eeb0d846e514f7a
+  song: Vollständig
+  file: 01-save-your-life-2024-10-27.mp4
+  set_dir: /tmp/derf-short-clips/2026-12-24/2026-12-24
+  anchor_date: '2026-12-24'
   primary: false
-- date: '2026-12-26'
+- date: '2026-12-24'
   platform: instagram
-  clip_uid: e47fa56f43b5207d
-  song: Memory
-  file: 01-memory.mp4
-  set_dir: /tmp/derf-short-clips/2026-12-23/2026-12-23
-  anchor_date: '2026-12-23'
+  clip_uid: 3eeb0d846e514f7a
+  song: Vollständig
+  file: 01-save-your-life-2024-10-27.mp4
+  set_dir: /tmp/derf-short-clips/2026-12-24/2026-12-24
+  anchor_date: '2026-12-24'
   primary: false
