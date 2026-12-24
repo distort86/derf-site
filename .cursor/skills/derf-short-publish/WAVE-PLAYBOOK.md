@@ -2,6 +2,21 @@
 
 Operator + agent checklist. Canonical skill: `SKILL.md`.
 
+## API-first ladder (migration)
+
+Публиковать волну **сначала** скриптами/MCP; Safari и Studio — только fallback или post-publish оператором.
+
+| Platform | Primary | MCP role | Fallback / operator |
+| --- | --- | --- | --- |
+| YouTube | `upload-short --platform youtube` | optional | Studio only to fix duplicates (delete extra «Видео») |
+| TikTok | `upload-short` / `publish-today` (Content Posting API) | **After publish:** `account_user_post_list_get` (`tiktok-social`) | Studio: visibility, review, **cover**, sound (`TikTok` section below) |
+| VK | `upload-short --platform vk` or `vk_bg_upload_clip.py` | wall/stories only (community token) | Safari session for user token if env clip upload fails |
+| Instagram | `upload-short --platform instagram` or MCP `instagram_post_reel` (`apply`) | insights, comments, quota; post when token + doctor OK | Safari manual Reel; caption edit: `instagram_safari_edit.py` ≤2× then re-upload via API |
+
+**Instagram token:** when `npx instagram-mcp-ai doctor` is green and insights work, treat Graph/MCP as primary for new Reels (square `*-ig-square.mp4`). Legacy note below about «tokens empty» applies only before OAuth is done.
+
+**Ledger:** every primary path must still end in `ledger.jsonl` + `verify_wave_captions.py` before «wave closed».
+
 ## Wave shape
 
 - **One anchor short per calendar day** → TikTok, YouTube, VK, Instagram same day (`publish-schedule.yaml` offsets `0`).
@@ -20,8 +35,9 @@ Operator + agent checklist. Canonical skill: `SKILL.md`.
 
 - **`render-set`:** `out/NN-song[-date].mp4` (9:16) + `out/NN-song-ig-square.mp4` (1080×1080). Filename slug must match **today’s song** (see `output_file_corrections` in render JSON).
 - Publish / manual upload uses **square** file only. Before upload, confirm Studio/Web did not prefill description from an old filename.
-- Meta API tokens often empty; developer pending → owner manual Reels + agent adds ledger row from URL. No `instagram-mcp-ai login` on `127.0.0.1:8723` unless owner allows (breaks network).
-- **Caption fix:** `tools/upload_short/instagram_safari_edit.py` with `--shortcode` + `--expected-contains`; parses response caption, not HTTP 200 alone. ≤2 automated tries, then owner manual (wave 2026-12-24 lesson).
+- **Primary:** Graph `upload-short --platform instagram` or MCP `instagram_post_reel` with square file; `IG_WRITE_MODE=apply` or tool `apply:true` after owner approves caption text.
+- If token/doctor fail → owner manual Reels + ledger from URL. Unified Login / Explorer token: `derf-ig-pull-explorer-token`; no ad-hoc `instagram-mcp-ai login` unless owner allows.
+- **Caption fix (no Graph edit):** prefer **delete + re-upload** via API when caption is wrong at publish time. Else `instagram_safari_edit.py` (`--shortcode`, `--expected-contains`) ≤2 tries; HTTP 200 without caption match = fail (wave 2026-12-24).
 - **Verify:** `tools/upload_short/verify_wave_captions.py --set-dir …` before `sync-ledger`. Owner manual IG caption fix counts as done when they say so.
 
 ## VK clips
@@ -35,7 +51,40 @@ Operator + agent checklist. Canonical skill: `SKILL.md`.
 
 - Prefer CLI `upload-short` / `publish-today`. Scopes: `user.info.basic`, `video.upload`, `video.manage` — no `video.publish`.
 - On `invalid_grant`: repair token only if owner allows localhost OAuth; **no** foreground TikTok Studio unless owner asks.
-- Clear default filename in Studio description before typing caption (Memory left `01-memory` prefix).
+- Clear default filename in Studio description before typing caption (Memory left `01-memory` prefix; Time of Requital left `01-time-of-requital`).
+- **`publish_tiktok_from_safari`:** uses `Caption.studio_single_line_caption()` — one line only (multi-line WebKit `insertText` → Studio «Something went wrong»). Wave text from `seo.py` `platforms.tiktok.description`; do not paste hashtag-only seed captions.
+- **Caption hygiene:** seed Studio posts (21 Dec 2025) often have **hashtags only** — no song/VK link. Per-wave TikTok body = `D.E.R.F. — {song}, {context}` + VK link + tags (`seo.py`). Duplicate «D.E.R.F. — Song Song —» avoided when description already starts with the song name (`caption.py` `studio_single_line_caption`).
+- CLI **does not** set a custom cover (`--cover` ignored); TikTok uses a video frame. A dark first frame can look like «no cover» on the profile grid. Re-upload experiment (Dec 2025): blank CDN thumb + 0 views → new `item_id` + proper caption + normal cover (You, Vollständig, Schmerz).
+
+### After publish — TikTok Studio (operator)
+
+When the day’s short went up via **TikTok Studio** (web) or API returned `PUBLISH_COMPLETE` but metrics look wrong, **before** closing the wave:
+
+1. Open **https://www.tiktok.com/tiktokstudio** → **Posts** → today’s video.
+2. **Visibility** — **Everyone** / public, not Only you or Friends.
+3. **Status** — no **Under review** (or wait until it clears; Time of Requital wave: review then public).
+4. **Edit → Cover** — pick a **bright** frame (not a black intro); **Save**. Repeat if the profile grid still shows an empty tile.
+5. **Caption** — first line = song + live context; no stale `01-<wrong-song>` filename prefix.
+6. **Sound** — no copyright warning / muted audio banner on the post card.
+
+Do **not** steal focus with automation unless the owner asked; these steps are operator-first.
+
+### After publish — MCP (`tiktok-social`) — agent
+
+With **Settings → MCP → `tiktok-social`** logged in as **@derfmusic**, the agent can sanity-check distribution (not a full Studio replacement). See `docs/tiktok-social-mcp.md`.
+
+| Check | MCP tool | Notes |
+| --- | --- | --- |
+| Account | `account_user_get` | `username` = `derfmusic` |
+| Views / likes / caption | `account_user_post_list_get` | `filters.video_ids` = ledger `id`; fields include `video_views`, `reach`, `caption`, `thumbnail_url` |
+| For You vs profile | same + field `impression_sources` | Healthy recent waves show most impressions from **For You**; **0% For You** + 0 views → investigate Studio status or wait 24–48h |
+| Post missing from list | same | May indicate severe filter (e.g. copyright); post still public by URL is inconclusive |
+| Under review / per-post visibility / sound warning | — | **Not** in organic MCP; use Studio |
+| Custom cover chosen in UI | — | API may still return `thumbnail_url`; Studio cover step is manual |
+
+Compare today’s `item_id` to the previous ledger TikTok row (e.g. Memory ~170 views, high For You %) — wave 2026-12-24: **Vollständig** at 0 views with 0% For You while **Memory** had ~99% For You.
+
+Optional prompt for a logged-in agent chat: run `account_user_post_list_get` on all ids from `brand/short-clips/ledger.jsonl` where `platform` = `tiktok`.
 
 ## Browser / focus
 
@@ -56,7 +105,9 @@ Operator + agent checklist. Canonical skill: `SKILL.md`.
 | Secrets check | `PYTHONPATH=tools python3 tools/upload_short/validate_upload_secrets.py` |
 | Ledger | `./tools/short-clips sync-ledger --set-dir …` |
 | Caption verify | `PYTHONPATH=tools python3 tools/upload_short/verify_wave_captions.py --set-dir …` |
-| IG caption edit | `PYTHONPATH=tools python3 tools/upload_short/instagram_safari_edit.py …` |
+| IG caption edit (fallback) | `PYTHONPATH=tools python3 tools/upload_short/instagram_safari_edit.py …` |
+| IG post / insights (MCP) | `user-instagram` → `instagram_post_reel` (`apply`), `instagram_get_media_insights`, `instagram_get_account_insights` |
+| TikTok distribution (MCP) | `tiktok-social` → `account_user_post_list_get` (see TikTok section) |
 
 `./tools/short-clips` prepends `brand/short-clips/.venv/bin` to `PATH` (`yt-dlp`, `ffmpeg` helpers).
 

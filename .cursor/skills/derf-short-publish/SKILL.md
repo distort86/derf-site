@@ -10,6 +10,27 @@ description: >-
 
 **Agent:** `agents/derf-shorts-publisher` (**D.E.R.F. Shorts**). **CLI:** `./tools/short-clips` from repo root.
 
+## Migration: API-first (primary path)
+
+**Direction:** постепенно убирать Safari / TikTok Studio / Computer Use как *основной* способ залива. Целевой стек:
+
+| Слой | Когда |
+| --- | --- |
+| **CLI** (`./tools/short-clips`, `tools/upload_short/upload-short`) | Волна: render → publish → `ledger.jsonl`, `captions.json`, guards |
+| **MCP** | Чтение и метрики всегда; **write** (пост Reel, комментарии) — с `preview`/`apply` и явным «да» владельца |
+| **Safari / Studio / UI** | **Fallback only** — после сбоя API/MCP или там, где API нет; каждый такой прогон → `derf-issue-learn` при повторяемой боли |
+
+**Порядок попыток на платформу (волна):**
+
+1. **YouTube** — `upload-short --platform youtube` / `publish --platform youtube` (OAuth refresh). MCP YouTube — не primary (дублирует CLI без выигрыша для ledger).
+2. **TikTok** — `upload-short` / `publish-today` (Content Posting API: `video.upload`, `video.manage`). **`tiktok-social` MCP** — после залива: `account_user_post_list_get`, не `account_user_post_publish` (нужен публичный верифицированный `video_url`, нет Studio cover/review). Studio — только чеклист оператора (`WAVE-PLAYBOOK.md`).
+3. **VK клипы** — `upload-short --platform vk` или `vk_bg_upload_clip.py` (user token в Safari вкладке, **не** community key). **VK MCP** (community token) — wall/stories, **не** `shortVideo.*`.
+4. **Instagram** — при валидном `IG_ACCESS_TOKEN` и `doctor` OK: **`instagram_post_reel`** / Graph через `upload-short --platform instagram` (`IG_WRITE_MODE=apply` или tool `apply:true`). MCP/CLI для поста; Safari — fallback. **Правка caption** у уже опубликованного Reel — Graph/MCP **нет** → перезалив через API или ≤2 попытки `instagram_safari_edit.py`, дальше владелец.
+
+**Запрещено** расширять Safari-автоматизацию, пока не зафиксирован один провал API с логом. **Разрешено** параллельно экспериментировать с MCP publish (например TikTok) вне волны — отдельный anchor, запись в lessons, не менять primary до успеха.
+
+См. `WAVE-PLAYBOOK.md` § API-first ladder, `docs/tiktok-social-mcp.md`.
+
 ## Catalog (automatic — do not hand-edit long candidate lists)
 
 1. **`sync-catalog`** pulls every public **VK + YouTube** row from `https://derfband.com/api/v1/media/list?lang=en&media_type=video` (85+ items).
@@ -71,14 +92,15 @@ PYTHONPATH=tools python3 tools/upload_short/instagram_safari_edit.py \
 ### TikTok MCP vs CLI
 
 - **OAuth 404 в чате:** авторизуйте `tiktok-social` в **Cursor Settings → MCP** (Reload Window после правки `mcp.json`). См. `docs/tiktok-social-mcp.md`.
-- **Постинг шортов:** `./tools/short-clips publish-today --confirm` и `tools/upload_short/` — не `account_user_post_publish` через MCP (ограничение TikTok Social MCP).
+- **Постинг шортов (primary):** `./tools/short-clips publish-today --confirm` и `tools/upload_short/` (API). **`account_user_post_publish` в MCP** — не primary (публичный URL, согласия, нет Studio); см. § Migration: API-first.
 - **Сбой постинга / `invalid_grant`:** диагностика refresh → `tiktok_login.py` **только если владелец разрешил localhost OAuth**; иначе сообщить и ждать обновления токена. **Не** тянуть TikTok Studio/Safari на передний план без явной просьбы.
+- **После TikTok (Studio или CLI):** оператор — cover + visibility + review в Studio (`WAVE-PLAYBOOK.md`); агент — `account_user_post_list_get` через **`tiktok-social` MCP** (views, `impression_sources`), не путать с `tiktok-for-business` / `tiktok-discovery`.
 - **Scopes @derfmusic:** **`user.info.basic,video.upload,video.manage`**. Отдельного **`video.publish` нет**. Inbox-draft (`TIKTOK_POST_MODE=draft`) не использовать. Fallback `tiktok_studio_safari.sh` — **не** запускать, если это крадёт фокус; только Cursor Browser в фоне или ручной залив владельцем.
 
 ## Browser automation (owner: работаю — только фон)
 
 - **Запрещено** выводить браузер на передний план и забирать фокус: Computer Use (`computer_start_control`, клики/ввод по экрану), `open -a Safari`, `activate`, TikTok Safari/cliclick-скрипты, если они переключают окно. Не открывать диалоги файлов в Safari на переднем плане, пока владелец не попросил явно.
-- **Разрешено:** **Cursor Browser** (`cursor-ide-browser`) — отдельная вкладка в фоне (`browser_tabs` → `new` + URL, без перехвата фокуса у владельца). API/CLI (`upload-short`, `publish-today`) — предпочтительно.
+- **Разрешено:** **Cursor Browser** (`cursor-ide-browser`) — отдельная вкладка в фоне (`browser_tabs` → `new` + URL, без перехвата фокуса у владельца). **Предпочтительно:** API/CLI и MCP write после согласования; браузер — fallback или промо не-волны.
 - **VK wall schedule (промо):** `brand/promo/scripts/vk-bg-schedule-post.py` + `vk-bg-tab.applescript` (JS в вкладке `derfmusic`, без activate).
 - **VK clips (шорты):** при `community_group_token` в env — `python3 tools/upload_short/vk_bg_upload_clip.py <mp4> <caption.json>` (фоновая вкладка Safari, `wallpost=0`). Иначе `upload-short --platform vk` / `publish --platform vk`.
 
