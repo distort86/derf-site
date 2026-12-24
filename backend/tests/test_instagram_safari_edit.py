@@ -3,6 +3,13 @@
 from __future__ import annotations
 
 import json
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+TOOLS = REPO_ROOT / "tools"
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
 
 from upload_short import instagram_safari_edit as mod
 
