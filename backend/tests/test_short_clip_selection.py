@@ -114,11 +114,12 @@ def test_policy_loader_reads_duration_hosts_and_blocked_umf(policy):
     assert policy.duration_sec == 35
     assert policy.max_duration_sec == 59
     assert "vkvideo.ru" in policy.allowed_hosts
-    blocked = policy.blocked_events[0]
-    assert blocked.unmixed_live is True
-    assert "Underground Metal Fest" in blocked.name
-    assert blocked.date == "2026-11-15"
-    assert "2026-11-15" in blocked.name
+    umf = next(event for event in policy.blocked_events if "Underground Metal Fest" in event.name)
+    assert umf.unmixed_live is True
+    assert umf.date == "2026-11-15"
+    assert "2026-11-15" in umf.name
+    premiere = next(event for event in policy.blocked_events if "Premiere Concert" in event.name)
+    assert premiere.date == "2024-02-01"
     assert policy.strategy_order[0] == "hook_window_manual"
     assert "setlist_offset" in policy.strategy_order
     assert "hook_window_search" in policy.strategy_order

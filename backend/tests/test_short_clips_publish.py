@@ -9,8 +9,12 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+SHORT_CLIPS_PKG = REPO_ROOT / "brand" / "short-clips"
+for entry in (str(REPO_ROOT), str(SHORT_CLIPS_PKG)):
+    if entry not in sys.path:
+        sys.path.insert(0, entry)
+
+from short_clips.video_vf import instagram_square_file_name
 
 from tools.short_clips.clip_set import ClipSetError, list_pending
 from tools.short_clips.mcp_server import handle_rpc, list_tools
@@ -59,6 +63,7 @@ def write_clip_set(root: Path, clips: list[dict] | None = None, missing: str | N
         if row["file"] == missing:
             continue
         (out / row["file"]).write_bytes(b"fake-mp4")
+        (out / instagram_square_file_name(row["file"])).write_bytes(b"fake-ig-square")
     return root
 
 
@@ -121,6 +126,36 @@ def test_publish_without_confirm_returns_preview_and_does_not_upload(tmp_path: P
     assert not (set_dir / "publish-log.jsonl").exists()
 
 
+def test_publish_instagram_uploads_the_square_export(tmp_path: Path) -> None:
+    set_dir = write_clip_set(tmp_path)
+    uploader = FakeUploader()
+    square_name = instagram_square_file_name(CLIP["file"])
+    result = publish_clip(
+        set_dir,
+        platform="instagram",
+        file_name="01-schmerz.mp4",
+        caption=CAPTION,
+        confirm=True,
+        uploader=uploader,
+    )
+    assert result["upload_file"] == square_name
+    assert uploader.calls[0][1] == set_dir / "out" / square_name
+
+
+def test_publish_instagram_refuses_without_square_export(tmp_path: Path) -> None:
+    set_dir = write_clip_set(tmp_path)
+    square = set_dir / "out" / instagram_square_file_name(CLIP["file"])
+    square.unlink()
+    with pytest.raises(PublishError, match="1:1"):
+        publish_clip(
+            set_dir,
+            platform="instagram",
+            file_name="01-schmerz.mp4",
+            caption=CAPTION,
+            confirm=True,
+        )
+
+
 def test_publish_with_confirm_uploads_logs_and_returns_url(tmp_path: Path) -> None:
     set_dir = write_clip_set(tmp_path)
     uploader = FakeUploader()
@@ -137,6 +172,7 @@ def test_publish_with_confirm_uploads_logs_and_returns_url(tmp_path: Path) -> No
         "status": "published",
         "platform": "youtube",
         "file": "01-schmerz.mp4",
+        "upload_file": "01-schmerz.mp4",
         "id": "youtube-1",
     }
     assert uploader.calls == [
