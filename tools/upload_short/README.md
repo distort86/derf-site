@@ -36,6 +36,8 @@ If `description` does not already contain `full_video`, the client appends that 
 
 Channel `UCJHF9n2ttP_5xfiY1W9QyaA`. A vertical video of this length is classified as a Short after `videos.insert`. A custom cover uses `thumbnails.set` after processing succeeds.
 
+**One upload per daily anchor.** Call `upload-short --platform youtube` once. Do **not** upload the same MP4 again through YouTube Studio as a normal long-form «Видео» — that duplicates the Short in the channel feed. Descriptions include `#Shorts` in the first line. See `.cursor/skills/derf-short-publish/WAVE-PLAYBOOK.md`.
+
 1. Create a Google Cloud project and enable YouTube Data API v3.
 2. Create an OAuth desktop or web client.
 3. Authorise the channel owner once with offline access and scopes `https://www.googleapis.com/auth/youtube.upload` and `https://www.googleapis.com/auth/youtube.readonly`.
@@ -54,12 +56,12 @@ Channel `UCJHF9n2ttP_5xfiY1W9QyaA`. A vertical video of this length is classifie
 Community `-211531138`. The client follows the clip publish flow: `shortVideo.create`, upload the file, wait for encode, `shortVideo.edit`, `shortVideo.publish`. Official `video.save` remains the documented method for ordinary community videos; this tool publishes clips so the result matches the cabinet clip URLs from issue #96.
 
 1. Create a VK app.
-2. Obtain a user or community token that can publish clips. The `video` right is issued by VK support at `devsupport@corp.vk.com` when the ordinary token cannot call the clip methods.
+2. Obtain a **user** access token for a community **admin** (`video`, `groups`, `offline`). Keys from **Сообщество → Работа с API** are *community group tokens* — they return VK error 27 on `shortVideo.*` and do not work here. Check with `python3 tools/upload_short/validate_upload_secrets.py` (`vk token kind: clips_ok`). The `video` right is issued by VK support at `devsupport@corp.vk.com` when a user token still cannot call clip methods.
 3. Store the token. Do not commit it.
 
 | Secret | Purpose |
 | --- | --- |
-| `VK_UPLOAD_TOKEN` | Access token with clip publish rights |
+| `VK_UPLOAD_TOKEN` | User access token with clip publish rights (not the group API key) |
 | `VK_GROUP_ID` | Optional. Defaults to `211531138` |
 
 VK chooses the clip cover from encoded frames. `--cover` is ignored.
@@ -86,7 +88,7 @@ Account `@derfmusic`. The client refreshes the user token, queries creator info,
 
 1. Register an app on the TikTok for Developers portal.
 2. Add Content Posting API and turn on Direct Post.
-3. In the portal you usually enable **Content Posting API** plus scopes such as `user.info.basic`, `video.upload`, and `video.manage`. TikTok’s HTTP docs still name **`video.publish`** for Direct Post, but many apps (especially **Sandbox / pre-audit**) never receive that scope on the OAuth token — only `video.upload` (+ optional `video.manage`). Match `TIKTOK_SCOPES` to what the portal actually grants. With `TIKTOK_POST_MODE=auto` (default), missing `video.publish` **fails closed** — publish via **TikTok Studio** instead. Do **not** rely on API inbox drafts (`TIKTOK_POST_MODE=draft`): the mobile app may freeze when opening the notification. Direct Post from the CLI needs `video.publish` on the token after app review / production access.
+3. Enable **Content Posting API** with **Direct Post** in the TikTok developer app. On **@derfmusic** the granted OAuth scopes are **`user.info.basic`**, **`video.upload`**, and **`video.manage`** — there is **no `video.publish` on the token** (do not ask the owner to “enable video.publish”). CLI posts through Direct Post init with `video.upload`. Do **not** use API inbox drafts (`TIKTOK_POST_MODE=draft`): the mobile app may hang on the inbox notification. Unaudited apps may post **private** until TikTok audit passes.
 4. Until app review is **approved**, OAuth uses **Sandbox**: create a sandbox, add **@derfmusic** as a target user, set the same redirect URI, and put the **sandbox** client key/secret in `upload-short.env` (production keys return `unauthorized_client` / `client_key`).
 5. Authorise `@derfmusic` and store the refresh token. TikTok rotates the refresh token on each refresh. Set `TIKTOK_TOKEN_FILE` to a writable path outside git so the client can save the new token.
 
@@ -107,6 +109,37 @@ Account `@derfmusic`. The client refreshes the user token, queries creator info,
 | `TIKTOK_TOKEN_FILE` | Optional path that stores the latest rotated refresh token |
 
 TikTok takes the cover from a video frame. `--cover` is ignored.
+
+## Instagram caption edit (logged-in Safari)
+
+When Graph tokens are empty but Safari has a `derf.band` session:
+
+```bash
+PYTHONPATH=tools python3 tools/upload_short/instagram_safari_edit.py \
+  --media-id '4059146603120021755_73048559792' \
+  --shortcode DhU_FRKM9D7 \
+  --caption-file /tmp/derf-short-clips/…/captions.json \
+  --expected-contains 'Song title from first line'
+```
+
+Fails unless the `edit_media` JSON response includes the expected substring.
+
+## Wave caption verify
+
+```bash
+PYTHONPATH=tools python3 tools/upload_short/verify_wave_captions.py \
+  --set-dir /tmp/derf-short-clips/YYYY-MM-DD/YYYY-MM-DD
+```
+
+Checks ledger / `publish-log.jsonl` URLs and (for Instagram) the logged-in Safari tab. Run before `sync-ledger`.
+
+## Validate secrets (no values printed)
+
+```bash
+brand/short-clips/.venv/bin/python tools/upload_short/validate_upload_secrets.py
+```
+
+Detects a **community/group** VK key (error 27 on `shortVideo.*`) and empty Instagram rows. After a successful `instagram-mcp-ai login`, the script copies `IG_ACCESS_TOKEN` into `INSTAGRAM_ACCESS_TOKEN` in `upload-short.env`.
 
 ## Tests
 

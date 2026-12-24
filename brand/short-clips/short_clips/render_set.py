@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from collections.abc import Callable
 from typing import Any, Mapping
 
 import yaml
@@ -15,7 +16,7 @@ from short_clips.seo import build_seo_package
 from short_clips.clip_uid import clip_uid
 from short_clips.hook_resolve import ffmpeg_exe
 from short_clips.policy import SelectionPolicy, load_selection_policy
-from short_clips.video_vf import vertical_crop_filter
+from short_clips.video_vf import instagram_square_file_name, square_crop_filter, vertical_crop_filter
 
 
 class RenderError(RuntimeError):
@@ -30,7 +31,7 @@ def render_clip_set(
     media_root: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
-    """Write ``captions.json``, ``clip-meta.json``, and ``out/*.mp4`` for approved rows.
+    """Write ``captions.json``, ``clip-meta.json``, vertical ``out/*.mp4``, and Instagram 1:1 siblings.
 
     Args:
         plan_path: Clip-set YAML from ``short-clips plan`` with ``approved: true`` rows.
@@ -62,10 +63,14 @@ def render_clip_set(
     caption_rows: list[dict[str, Any]] = []
     meta: dict[str, Any] = {}
     rendered: list[str] = []
+    rendered_square: list[str] = []
     missing_sources: list[str] = []
+    output_file_corrections: list[dict[str, str]] = []
 
     for clip in clips:
-        file_name = str(clip.get("output_file") or _default_file_name(clip, len(caption_rows)))
+        file_name, stale = _resolve_output_file_name(clip, len(caption_rows))
+        if stale:
+            output_file_corrections.append({"was": stale, "now": file_name})
         source_path = _resolve_source_path(clip, media_root)
         if source_path is None:
             missing_sources.append(file_name)
@@ -87,16 +92,28 @@ def render_clip_set(
             "source_path": str(source_path),
         }
         dest = output_dir / "out" / file_name
+        square_name = instagram_square_file_name(file_name)
+        square_dest = output_dir / "out" / square_name
         if dry_run:
             rendered.append(file_name)
+            rendered_square.append(square_name)
             continue
-        _ffmpeg_vertical(
+        _ffmpeg_render(
             policy,
             clip,
             source_path=source_path,
             dest=dest,
+            vf=vertical_crop_filter,
         )
         rendered.append(file_name)
+        _ffmpeg_render(
+            policy,
+            clip,
+            source_path=source_path,
+            dest=square_dest,
+            vf=square_crop_filter,
+        )
+        rendered_square.append(square_name)
 
     if not dry_run and caption_rows:
         (output_dir / "captions.json").write_text(
@@ -109,7 +126,9 @@ def render_clip_set(
         "status": "dry_run" if dry_run else "rendered",
         "set_dir": str(output_dir),
         "rendered": rendered,
+        "rendered_square": rendered_square,
         "missing_sources": missing_sources,
+        "output_file_corrections": output_file_corrections,
         "captions": len(caption_rows),
     }
 
@@ -117,7 +136,28 @@ def render_clip_set(
 def _default_file_name(clip: Mapping[str, Any], index: int) -> str:
     from short_clips.plan import slug_for
 
-    return f"{index + 1:02d}-{slug_for(str(clip.get('song') or 'clip'))}.mp4"
+    song = str(clip.get("song") or "clip")
+    slug = slug_for(song)
+    date = str(clip.get("date") or "").strip()
+    base = f"{index + 1:02d}-{slug}"
+    if date:
+        base = f"{base}-{date}"
+    return f"{base}.mp4"
+
+
+def _resolve_output_file_name(clip: Mapping[str, Any], index: int) -> tuple[str, str | None]:
+    """Return output basename; rewrite when ``output_file`` slug disagrees with ``song``."""
+    from short_clips.plan import slug_for
+
+    song = str(clip.get("song") or "clip")
+    slug = slug_for(song)
+    raw = str(clip.get("output_file") or "").strip()
+    if not raw:
+        return _default_file_name(clip, index), None
+    stem = Path(raw).stem.lower()
+    if slug in stem:
+        return raw, None
+    return _default_file_name(clip, index), raw
 
 
 def _probe_video_size(source_path: Path) -> tuple[int | None, int | None]:
@@ -150,18 +190,19 @@ def _resolve_source_path(clip: Mapping[str, Any], media_root: Path | None) -> Pa
     return None
 
 
-def _ffmpeg_vertical(
+def _ffmpeg_render(
     policy: SelectionPolicy,
     clip: Mapping[str, Any],
     *,
     source_path: Path,
     dest: Path,
+    vf: Callable[[str | None, int | None, int | None], str],
 ) -> None:
     start = int(clip.get("start_sec") or 0)
     duration = int(clip.get("duration_sec") or policy.duration_sec)
     preset_name = str(clip.get("crop_preset") or "") or None
     width, height = _probe_video_size(source_path)
-    vf = vertical_crop_filter(preset_name, width, height)
+    vf_chain = vf(preset_name, width, height)
     command = [
         ffmpeg_exe(),
         "-hide_banner",
@@ -175,7 +216,7 @@ def _ffmpeg_vertical(
         "-i",
         str(source_path),
         "-vf",
-        vf,
+        vf_chain,
         "-c:v",
         "libx264",
         "-preset",

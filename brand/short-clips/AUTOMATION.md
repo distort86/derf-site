@@ -19,7 +19,7 @@ brand/short-clips/.venv/bin/pip install -r brand/short-clips/requirements.txt
    ./tools/short-clips propose-week --week-start 2026-12-22
    ```
 
-   Writes `schedule.generated.yaml` with wave tasks: day D → TikTok, D+1 → YouTube Shorts, D+2 → VK Clips, D+3 → Instagram Reels.
+   Writes `schedule.generated.yaml` with wave tasks: **day D → all platforms** (TikTok, YouTube Shorts, VK Clips, Instagram Reels). **Day D+1 → a new anchor short**, not the previous day’s clip on another platform.
 
 2. **Plan one day** when a row needs human approval (optional):
 
@@ -31,7 +31,7 @@ brand/short-clips/.venv/bin/pip install -r brand/short-clips/requirements.txt
 
 3. **Download masters** (operator; `yt-dlp` or VK export) into `media_root`.
 
-4. **Render**:
+4. **Render** (each approved row → vertical `out/NN-song.mp4` plus Instagram **1:1** `out/NN-song-ig-square.mp4`):
 
    ```bash
    ./tools/short-clips render-set --plan /tmp/plan.yaml --output-dir /tmp/derf-short-clips/2026-12-22/2026-12-22 --media-root ~/derf-media/vk
@@ -44,7 +44,16 @@ brand/short-clips/.venv/bin/pip install -r brand/short-clips/requirements.txt
    ./tools/short-clips publish-today --date 2026-12-22 --confirm
    ```
 
-6. **Sync ledger** after each set:
+6. **Verify captions** on every platform URL (before ledger):
+
+   ```bash
+   PYTHONPATH=tools python3 tools/upload_short/verify_wave_captions.py \
+     --set-dir /tmp/derf-short-clips/2026-12-22/2026-12-22
+   ```
+
+   If Instagram text is wrong: `tools/upload_short/instagram_safari_edit.py` (logged-in Safari, response caption must match) or owner manual edit.
+
+7. **Sync ledger** after verify passes (or owner confirms manual IG fix):
 
    ```bash
    ./tools/short-clips sync-ledger --set-dir /tmp/derf-short-clips/2026-12-22/2026-12-22
@@ -66,5 +75,7 @@ brand/short-clips/.venv/bin/pip install -r brand/short-clips/requirements.txt
 | `schedule.generated.yaml` | Output of `propose-week` |
 
 Publishing APIs and secrets: `tools/upload_short/README.md` and `docs/short-clips-publish.md`.
+
+Wave checklist (YouTube one Short, VK/IG rules, background browser): `.cursor/skills/derf-short-publish/WAVE-PLAYBOOK.md`.
 
 Russian promo copy for VK or Telegram stays a **draft** until the band owner approves the exact wording.

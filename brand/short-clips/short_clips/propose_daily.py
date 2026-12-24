@@ -15,10 +15,74 @@ from short_clips.plan import plan_clip_set
 from short_clips.policy import load_selection_policy
 from short_clips.catalog import next_rotation_for_publish, resolve_candidates
 from short_clips.publish_schedule import build_week_schedule, write_schedule
-from short_clips.hook_resolve import resolve_hook_start_sec
+from short_clips.hook_resolve import find_alternate_hook_start, resolve_hook_start_sec
+from short_clips.rejected import (
+    rejected_clip_uids,
+    rejected_source_song_pairs,
+    source_song_pair_rejected,
+    rejected_starts_for_source,
+    skipped_rotation_songs,
+    song_skipped_for_day,
+)
 from short_clips.seo import build_seo_package
 
 DEFAULT_MEDIA_ROOT = Path("/tmp/derf-media/vk")
+FALLBACK_AFTER_REJECTS_ON_MASTER = 3
+
+
+def _try_fallback_master(
+    policy: Any,
+    clip: dict[str, Any],
+    *,
+    duration: int,
+    media_root: Path,
+    known_uids: set[str],
+    rejected_path: Path,
+) -> dict[str, Any] | None:
+    """Pick hook on the next ranked ``source_url`` when the primary master is exhausted."""
+    primary = str(clip.get("source_url") or "")
+    for fb in clip.get("fallbacks") or ():
+        if not isinstance(fb, dict):
+            continue
+        url = str(fb.get("source_url") or "").strip()
+        if not url or url == primary:
+            continue
+        trial: dict[str, Any] = {
+            **clip,
+            "source_url": url,
+            "start_sec": None,
+            "needs_decision": True,
+            "strategy_id": "hook_window_search",
+        }
+        if fb.get("score") is not None:
+            trial["score"] = fb["score"]
+        if fb.get("mix_label"):
+            trial["mix_label"] = fb["mix_label"]
+        hook = resolve_hook_start_sec(policy, trial, media_root)
+        if hook.get("start_sec") is None:
+            continue
+        trial["start_sec"] = int(hook["start_sec"])
+        trial["needs_decision"] = False
+        trial["decision_reason"] = ""
+        uid = clip_uid(url, int(trial["start_sec"]), duration)
+        rejected_on_fb = rejected_starts_for_source(rejected_path, url)
+        if uid in known_uids:
+            alt = find_alternate_hook_start(
+                policy,
+                trial,
+                media_root,
+                known_uids,
+                rejected_starts=rejected_on_fb,
+            )
+            if alt.get("start_sec") is None:
+                continue
+            trial["start_sec"] = int(alt["start_sec"])
+            uid = clip_uid(url, int(trial["start_sec"]), duration)
+        if uid in known_uids:
+            continue
+        trial["clip_uid"] = uid
+        return trial
+    return None
 
 
 def _write_daily_plan(path: Path, on: date, clip: dict[str, Any], status: Any) -> None:
@@ -69,7 +133,10 @@ def propose_daily(
         for row in ledger
         if row.get("song")
     ]
-    known_uids = published_clip_uids(ledger)
+    rejected_path = schedule_config_path.parent / "rejected-clips.jsonl"
+    known_uids = published_clip_uids(ledger) | rejected_clip_uids(rejected_path)
+    rejected_takes = rejected_source_song_pairs(rejected_path)
+    skip_songs_today = skipped_rotation_songs(rejected_path, on)
     tiktok_source_songs = published_source_songs(ledger, platform="tiktok")
     set_dir_template = str(schedule_config.get("set_dir_template") or "/tmp/derf-short-clips/{week_id}/{anchor}")
     week_id = on.isoformat()
@@ -79,6 +146,9 @@ def propose_daily(
     chosen: dict[str, Any] | None = None
 
     for song in rotation:
+        if song_skipped_for_day(song, skip_songs_today):
+            skipped.append({"song": song, "reason": "owner skipped this song for today"})
+            continue
         request = {
             "id": f"daily-{on.isoformat()}-{song}",
             "as_of": on.isoformat(),
@@ -95,6 +165,22 @@ def propose_daily(
             skipped.append({"song": song, "reason": "empty plan"})
             continue
         clip = clip_rows[0]
+        source_url = str(clip.get("source_url") or "")
+        if source_song_pair_rejected(rejected_takes, source_url, song):
+            duration_probe = int(clip.get("duration_sec") or policy.duration_sec)
+            fb_only = _try_fallback_master(
+                policy,
+                clip,
+                duration=duration_probe,
+                media_root=DEFAULT_MEDIA_ROOT,
+                known_uids=known_uids,
+                rejected_path=rejected_path,
+            )
+            if fb_only is None:
+                skipped.append({"song": song, "reason": "primary master rejected; no fallback hook"})
+                continue
+            clip = fb_only
+            source_url = str(clip["source_url"])
         if clip.get("skipped"):
             skipped.append({"song": song, "reason": str(clip.get("decision_reason") or "skipped")})
             continue
@@ -122,13 +208,70 @@ def propose_daily(
                 {"song": song, "reason": "same VK source and song already on TikTok (use another concert or song)"}
             )
             continue
+        rejected_on_master = rejected_starts_for_source(rejected_path, source_url)
+        if uid in known_uids:
+            picked: dict[str, Any] | None = None
+            if len(rejected_on_master) >= FALLBACK_AFTER_REJECTS_ON_MASTER:
+                picked = _try_fallback_master(
+                    policy,
+                    clip,
+                    duration=duration,
+                    media_root=DEFAULT_MEDIA_ROOT,
+                    known_uids=known_uids,
+                    rejected_path=rejected_path,
+                )
+            if picked is None:
+                alt = find_alternate_hook_start(
+                    policy,
+                    clip,
+                    DEFAULT_MEDIA_ROOT,
+                    known_uids,
+                    rejected_starts=rejected_on_master,
+                )
+                if alt.get("start_sec") is not None:
+                    clip["start_sec"] = int(alt["start_sec"])
+                    clip["strategy_id"] = alt.get("strategy_id", "hook_window_search")
+                    uid = clip_uid(str(clip["source_url"]), int(clip["start_sec"]), duration)
+                    picked = clip if uid not in known_uids else None
+            if picked is not None:
+                clip = picked
+                uid = str(clip["clip_uid"]) if clip.get("clip_uid") else clip_uid(
+                    str(clip["source_url"]), int(clip["start_sec"]), duration
+                )
+                clip["clip_uid"] = uid
+                source_url = str(clip["source_url"])
+            else:
+                fallback = _try_fallback_master(
+                    policy,
+                    clip,
+                    duration=duration,
+                    media_root=DEFAULT_MEDIA_ROOT,
+                    known_uids=known_uids,
+                    rejected_path=rejected_path,
+                )
+                if fallback is not None:
+                    clip = fallback
+                    uid = str(clip["clip_uid"])
+                    source_url = str(clip["source_url"])
+                else:
+                    skipped.append(
+                        {
+                            "song": song,
+                            "reason": "no strong window on primary or fallback masters",
+                        }
+                    )
+                    continue
         if uid in known_uids:
             skipped.append({"song": song, "reason": f"clip_uid {uid} already published"})
             continue
         from short_clips.plan import slug_for
 
         clip["clip_uid"] = uid
-        clip["output_file"] = f"01-{slug_for(song)}.mp4"
+        event_date = str(clip.get("date") or "").strip()
+        slug = slug_for(song)
+        clip["output_file"] = (
+            f"01-{slug}-{event_date}.mp4" if event_date else f"01-{slug}.mp4"
+        )
         clip["set_dir"] = set_dir_template.format(week_id=week_id, anchor=on.isoformat(), day=0)
         chosen = clip
         break

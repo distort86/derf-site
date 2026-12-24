@@ -1,36 +1,30 @@
-id: daily-2026-12-23
+id: daily-2026-12-24
 status: ready
 duration_sec: 35
 clips:
-- song: Memory
-  source_url: https://vkvideo.ru/video-211531138_456239156
-  start_sec: 48
+- song: Vollständig
+  source_url: https://vkvideo.ru/video-211531138_456239147
+  start_sec: 140
   duration_sec: 35
   strategy_id: hook_window_search
-  score: 1001001000000000.0
+  score: 1001000000000000.0
   mix_label: unknown
-  date: '2026-01-25'
-  venue: Money Honey
+  date: '2025-12-04'
+  venue: Ионотека
   crop_preset: null
   preview_frame_paths:
-  - frames/memory-start.jpg
-  - frames/memory-mid.jpg
+  - frames/vollstaendig-umf4-ionoteka-start.jpg
+  - frames/vollstaendig-umf4-ionoteka-mid.jpg
   fallbacks:
-  - source_url: https://vkvideo.ru/video-211531138_456239140
-    score: 1001001000000000.0
-    mix_label: unknown
   - source_url: https://vkvideo.ru/video-211531138_456239147
     score: 1001000000000000.0
     mix_label: unknown
-  - source_url: https://vkvideo.ru/video-211531138_456239142
-    score: 1001000000000000.0
+  - source_url: https://vkvideo.ru/video-211531138_456239067
+    score: 1001001000002000.0
     mix_label: unknown
-  - source_url: https://vkvideo.ru/video-211531138_456239204
-    score: 1000001000000000.0
-    mix_label: unmixed
-  approved: false
+  approved: true
   needs_decision: false
   decision_reason: ''
-  clip_uid: e47fa56f43b5207d
-  output_file: 01-memory.mp4
-  set_dir: /tmp/derf-short-clips/2026-12-23/2026-12-23
+  clip_uid: 3eeb0d846e514f7a
+  output_file: 01-vollstaendig-2025-12-04.mp4
+  set_dir: /tmp/derf-short-clips/2026-12-24/2026-12-24
