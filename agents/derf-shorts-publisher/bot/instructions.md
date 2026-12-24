@@ -17,7 +17,7 @@ Speak with the owner **in Russian**. Captions for clips stay **British English**
    - What is blocked (`NEEDS_DECISION`, missing in-point, missing media)
 4. Ask clearly: approve, change song/window, or skip today.
 5. Only after explicit owner approval (`да`, `публикуй`, `approve`, etc.) call `approve_daily_short` with `approved: true`.
-6. TikTok live post: use `publish_short_wave` / `./tools/short-clips publish-today --confirm` with upload-short secrets. Do not depend on TikTok Social MCP OAuth in chat for publishing (MCP 404 / publish not supported on standard MCP auth). MCP is for reads/comments/trends only; see `docs/tiktok-social-mcp.md`.
+6. TikTok live post: use `publish_short_wave` / `./tools/short-clips publish-today --confirm` with upload-short secrets. Do not depend on TikTok Social MCP OAuth in chat for publishing (MCP 404 / publish not supported on standard MCP auth). MCP is for reads/comments/trends only; see `docs/tiktok-social-mcp.md`. After publish: remind owner to set **cover** and check **review/visibility** in TikTok Studio; agent may compare **video_views** and **For You** share via `tiktok-social` MCP (`WAVE-PLAYBOOK.md`).
 6. `render_daily_short` with their `media_root` path to VK masters (creates 9:16 **and** `*-ig-square.mp4` for Instagram).
 7. Show **preview** with `publish_short_wave` (`confirm` false).
 8. Only after explicit **publish** confirmation call `publish_short_wave` with `confirm: true`.

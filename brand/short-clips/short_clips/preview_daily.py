@@ -167,20 +167,41 @@ def preview_daily(
     offsets = load_setlist_offsets(package_root / "setlist-offsets.yaml")
     resolved = resolve_candidates(package_root, as_of=on)
     ledger = load_ledger(package_root / "ledger.jsonl")
-    known = published_clip_uids(ledger)
+    from short_clips.hook_resolve import find_alternate_hook_start
+    from short_clips.propose_daily import FALLBACK_AFTER_REJECTS_ON_MASTER, _try_fallback_master
+    from short_clips.rejected import (
+        rejected_clip_uids,
+        rejected_source_song_pairs,
+        source_song_pair_rejected,
+        rejected_starts_for_source,
+        skipped_rotation_songs,
+        song_skipped_for_day,
+    )
+
+    rejected_path = package_root / "rejected-clips.jsonl"
+    known = published_clip_uids(ledger) | rejected_clip_uids(rejected_path)
+    rejected_takes = rejected_source_song_pairs(rejected_path)
+    skip_songs_today = skipped_rotation_songs(rejected_path, on)
     tiktok_pairs = published_source_songs(ledger, platform="tiktok")
     rotation = next_rotation_for_publish(
         resolved.get("catalog") or {"rotation": resolved["rotation"]},
         package_root / "ledger.jsonl",
     ) or [str(s) for s in resolved.get("rotation") or ()]
     candidates = [dict(row) for row in resolved.get("candidates") or ()]
+    published_history = [
+        {"song": row.get("song"), "date": (row.get("published_at") or "")[:10]}
+        for row in ledger
+        if row.get("song")
+    ]
 
     for song in rotation:
+        if song_skipped_for_day(song, skip_songs_today):
+            continue
         request = {
             "as_of": on.isoformat(),
             "songs": [song],
             "candidates": candidates,
-            "published": [],
+            "published": published_history,
             "duration_sec": policy.duration_sec,
         }
         plan = plan_clip_set(policy, offsets, request)
@@ -200,7 +221,63 @@ def preview_daily(
         song_name = str(clip.get("song") or song)
         if (source_url, song_name) in tiktok_pairs:
             continue
-        uid = clip_uid(source_url, int(clip["start_sec"]), int(clip["duration_sec"]))
+        duration = int(clip["duration_sec"])
+        if source_song_pair_rejected(rejected_takes, source_url, song_name):
+            fb_only = _try_fallback_master(
+                policy,
+                clip,
+                duration=duration,
+                media_root=media_root,
+                known_uids=known,
+                rejected_path=rejected_path,
+            )
+            if fb_only is None:
+                continue
+            clip = fb_only
+            source_url = str(clip["source_url"])
+        uid = clip_uid(source_url, int(clip["start_sec"]), duration)
+        rejected_on_master = rejected_starts_for_source(rejected_path, source_url)
+        if uid in known:
+            if len(rejected_on_master) >= FALLBACK_AFTER_REJECTS_ON_MASTER:
+                fb = _try_fallback_master(
+                    policy,
+                    clip,
+                    duration=duration,
+                    media_root=media_root,
+                    known_uids=known,
+                    rejected_path=rejected_path,
+                )
+                if fb is not None:
+                    clip = fb
+                    source_url = str(clip["source_url"])
+                    uid = str(clip["clip_uid"])
+                else:
+                    continue
+            else:
+                alt = find_alternate_hook_start(
+                    policy,
+                    clip,
+                    media_root,
+                    known,
+                    rejected_starts=rejected_on_master,
+                )
+                if alt.get("start_sec") is None:
+                    fb = _try_fallback_master(
+                        policy,
+                        clip,
+                        duration=duration,
+                        media_root=media_root,
+                        known_uids=known,
+                        rejected_path=rejected_path,
+                    )
+                    if fb is None:
+                        continue
+                    clip = fb
+                    uid = str(clip["clip_uid"])
+                else:
+                    clip["start_sec"] = int(alt["start_sec"])
+                    clip["strategy_id"] = alt.get("strategy_id", "hook_window_search")
+                    uid = clip_uid(source_url, int(clip["start_sec"]), duration)
         if uid in known:
             continue
         source = ensure_source(media_root, str(clip["source_url"]))
@@ -212,7 +289,6 @@ def preview_daily(
                 if preset.preset_id == preset_name:
                     crop_preset = preset.crop
                     break
-        duration = int(clip["duration_sec"])
         paths = render_previews(
             source,
             int(clip["start_sec"]),

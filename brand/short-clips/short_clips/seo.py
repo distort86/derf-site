@@ -75,7 +75,7 @@ def build_seo_package(clip: Mapping[str, Any]) -> dict[str, Any]:
     recorded = str(clip.get("date") or "")
     full_video = base["full_video"]
 
-    hook = f"{song} — {context}"
+    hook = f"D.E.R.F. — {song}, {context}"
     tiktok_body = (
         f"{hook}\n"
         f"Full concert clip on VK ↑\n"
@@ -84,6 +84,7 @@ def build_seo_package(clip: Mapping[str, Any]) -> dict[str, Any]:
     )
     youtube_title = f"{song} | D.E.R.F. {context}"[:100]
     youtube_body = (
+        "#Shorts\n"
         f"D.E.R.F. — {song}, {context}.\n"
         f"Watch the full recording: {full_video}\n"
         "Subscribe for more live metal from Saint Petersburg.\n"
@@ -118,7 +119,7 @@ def build_seo_package(clip: Mapping[str, Any]) -> dict[str, Any]:
                 "title": youtube_title,
                 "description": _fit_youtube(youtube_body),
                 "full_video": full_video,
-                "seo_notes": "Title under 100 chars; full_video + subscribe CTA in description.",
+                "seo_notes": "Shorts wave: one upload-short --platform youtube per anchor only — never a second Studio «Видео» upload of the same file. #Shorts in description; full_video + subscribe CTA.",
             },
             "vk": {
                 "title": base["title"],

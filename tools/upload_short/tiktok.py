@@ -61,16 +61,12 @@ class TikTokClient:
             UploadError: Token refresh, creator query, upload, or publish failed.
         """
         video = require_video_file(file_path)
-        token, scopes = self._refresh_access_token()
+        token, _scopes = self._refresh_access_token()
         mode = (os.environ.get("TIKTOK_POST_MODE") or "auto").strip().lower()
         if mode == "draft":
             return self._upload_draft(token, video)
-        if mode == "auto" and "video.publish" not in scopes:
-            raise UploadError(
-                "TikTok token has no video.publish (Direct Post). "
-                "Do not use API inbox drafts (the app may hang on the notification). "
-                "Publish via TikTok Studio with the same MP4 and caption, or set TIKTOK_POST_MODE=draft only for testing."
-            )
+        # D.E.R.F. tokens carry user.info.basic,video.upload,video.manage — not video.publish
+        # (see derf-short-publish skill). Direct Post uses /v2/post/publish/video/init/ anyway.
         return self._upload_direct(token, video, caption)
 
     def _upload_direct(self, token: str, video: Path, caption: Caption) -> UploadResult:
@@ -163,11 +159,22 @@ class TikTokClient:
             ),
             "TikTok token refresh",
         )
-        token = str(payload.get("access_token") or "")
+        oauth_error = str(payload.get("error") or "").strip()
+        if oauth_error:
+            detail = str(payload.get("error_description") or oauth_error)
+            raise UploadError(
+                f"TikTok token refresh failed ({oauth_error}): {detail}. "
+                "Re-authorise: brand/short-clips/.venv/bin/python tools/upload_short/tiktok_login.py"
+            )
+        block = payload.get("data") if isinstance(payload.get("data"), dict) else payload
+        token = str(block.get("access_token") or "")
         if not token:
-            raise UploadError("TikTok token refresh returned no access_token")
-        scopes = str(payload.get("scope") or "")
-        rotated = str(payload.get("refresh_token") or "").strip()
+            raise UploadError(
+                "TikTok token refresh returned no access_token. "
+                "Re-authorise: brand/short-clips/.venv/bin/python tools/upload_short/tiktok_login.py"
+            )
+        scopes = str(block.get("scope") or "")
+        rotated = str(block.get("refresh_token") or "").strip()
         if rotated:
             self.refresh_token = rotated
             store_tiktok_refresh_token(rotated)

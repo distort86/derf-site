@@ -36,7 +36,7 @@ Operator + agent checklist. Canonical skill: `SKILL.md`.
 - **`render-set`:** `out/NN-song[-date].mp4` (9:16) + `out/NN-song-ig-square.mp4` (1080×1080). Filename slug must match **today’s song** (see `output_file_corrections` in render JSON).
 - Publish / manual upload uses **square** file only. Before upload, confirm Studio/Web did not prefill description from an old filename.
 - **Primary:** Graph `upload-short --platform instagram` or MCP `instagram_post_reel` with square file; `IG_WRITE_MODE=apply` or tool `apply:true` after owner approves caption text.
-- If token/doctor fail → owner manual Reels + ledger from URL. Unified Login / Explorer token: `derf-ig-pull-explorer-token`; no ad-hoc `instagram-mcp-ai login` unless owner allows.
+- If token/doctor fail → owner manual Reels + ledger from URL. Unified Login: `brand/promo/scripts/derf-ig-unified-login.mjs`; Explorer → long-lived: `brand/promo/scripts/derf-ig-pull-explorer-token.sh`; no ad-hoc `instagram-mcp-ai login` unless owner allows.
 - **Caption fix (no Graph edit):** prefer **delete + re-upload** via API when caption is wrong at publish time. Else `instagram_safari_edit.py` (`--shortcode`, `--expected-contains`) ≤2 tries; HTTP 200 without caption match = fail (wave 2026-12-24).
 - **Verify:** `tools/upload_short/verify_wave_captions.py --set-dir …` before `sync-ledger`. Owner manual IG caption fix counts as done when they say so.
 

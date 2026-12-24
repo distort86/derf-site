@@ -60,7 +60,7 @@ A later render must refuse a preview whose centre crop is letterbox-only or more
 
 For a weekly batch:
 
-* Do not propose a song that `published` history shows within 28 days of `as_of`.
+* `repeat_song_days` in `selection-policy.yaml` should equal **`eligible_song_count`** from `sync-catalog` (distinct song titles with at least one non-blocked source). Skip a normalized title if ledger shows it within that many calendar days of `as_of`. `0` disables the title cooldown.
 * Keep at most one clip per concert date unless the request asks for a medley.
 * When two songs would otherwise share a date, keep the earlier song in the request and skip the later one.
 

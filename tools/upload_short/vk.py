@@ -91,7 +91,7 @@ class VkClipsClient:
                 "owner_id": owner_id,
                 "video_id": video_id,
                 "license_agree": 1,
-                "wallpost": 1,
+                "wallpost": 0,
             },
         )
         clip_id = f"{owner_id}_{video_id}"
@@ -112,6 +112,13 @@ class VkClipsClient:
         if payload.get("error"):
             error = payload["error"]
             message = error.get("error_msg") if isinstance(error, dict) else error
+            code = error.get("error_code") if isinstance(error, dict) else None
+            if code == 27:
+                raise UploadError(
+                    f"VK {method} failed: {message}. "
+                    "VK_UPLOAD_TOKEN must be a USER access token (admin of the community, "
+                    "with video scope), not a community/group key from «Работа с API»."
+                )
             raise UploadError(f"VK {method} failed: {message}")
         response = payload.get("response")
         if not isinstance(response, dict):

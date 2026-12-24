@@ -1,4 +1,4 @@
-"""Wave publishing schedule: TikTok first, other platforms offset by day."""
+"""Wave publishing schedule: one anchor short per day, all platforms same calendar day."""
 
 from __future__ import annotations
 

@@ -167,11 +167,27 @@ def main(argv: list[str] | None = None) -> int:
                 print("catalog sync failed", file=sys.stderr)
                 return 1
             yaml_path = write_generated_sources(package_root, catalog)
+            from short_clips.plan import distinct_eligible_song_keys
+
+            eligible_song_count = len(
+                distinct_eligible_song_keys(
+                    list(catalog.get("candidates") or ()),
+                    policy,
+                )
+            )
+            if policy.repeat_song_days != eligible_song_count:
+                print(
+                    f"repeat_song_days ({policy.repeat_song_days}) != eligible_song_count "
+                    f"({eligible_song_count}); update selection-policy.yaml",
+                    file=sys.stderr,
+                )
             print(
                 json.dumps(
                     {
                         "status": "synced",
                         "candidate_count": catalog.get("candidate_count"),
+                        "eligible_song_count": eligible_song_count,
+                        "repeat_song_days": policy.repeat_song_days,
                         "rotation_top": (catalog.get("rotation") or [])[:10],
                         "sources_generated": str(yaml_path),
                     },

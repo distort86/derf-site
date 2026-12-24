@@ -3,12 +3,21 @@
 from __future__ import annotations
 
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
+_REPO = Path(__file__).resolve().parents[2]
+_SHORT_CLIPS = _REPO / "brand" / "short-clips"
+if str(_SHORT_CLIPS) not in sys.path:
+    sys.path.insert(0, str(_SHORT_CLIPS))
+
+from short_clips.video_vf import instagram_square_file_name  # noqa: E402
+
 from tools.short_clips.clip_set import clip_by_file, list_pending
 from tools.short_clips.upload import Uploader, upload_short
+from tools.short_clips.wave_meta import clip_uid_for_file
 
 PLATFORMS = ("youtube", "vk", "instagram", "tiktok")
 PLATFORM_NAMES = frozenset(PLATFORMS)
@@ -48,10 +57,12 @@ def publish_clip(
     clip = clip_by_file(set_dir, file_name)
     title, description = _caption_fields(clip, platform_name, caption)
     _require_full_video(description, clip["full_video"])
+    upload_path = _upload_media_path(Path(set_dir), clip, platform_name)
     preview = {
         "status": "preview",
         "platform": platform_name,
         "file": clip["file"],
+        "upload_file": upload_path.name,
         "title": title,
         "caption": description,
         "full_video": clip["full_video"],
@@ -144,12 +155,18 @@ def _upload_one(
         "description": description,
         "full_video": clip["full_video"],
     }
-    uploaded = (uploader or upload_short)(platform, Path(clip["path"]), caption)
+    media_path = _upload_media_path(set_dir, clip, platform)
+    if platform == "youtube":
+        from upload_short.wave_guards import require_single_youtube_upload
+
+        require_single_youtube_upload(clip_uid=clip_uid_for_file(set_dir, clip["file"]))
+    uploaded = (uploader or upload_short)(platform, media_path, caption)
     record = {
         "url": uploaded["url"],
         "status": "published",
         "platform": platform,
         "file": clip["file"],
+        "upload_file": media_path.name,
         "id": uploaded.get("id") or "",
     }
     _append_publish_log(set_dir, record)
@@ -164,6 +181,19 @@ def _append_publish_log(set_dir: Path, record: dict[str, Any]) -> None:
     log_path = set_dir / PUBLISH_LOG_NAME
     with log_path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(line, ensure_ascii=False) + "\n")
+
+
+def _upload_media_path(set_dir: Path, clip: dict[str, Any], platform: str) -> Path:
+    vertical = Path(clip["path"])
+    if platform != "instagram":
+        return vertical
+    square_name = instagram_square_file_name(clip["file"])
+    square_path = set_dir / "out" / square_name
+    if not square_path.is_file():
+        raise PublishError(
+            f"Instagram needs a 1:1 export at out/{square_name}; re-run render-set for {clip['file']}"
+        )
+    return square_path
 
 
 def _require_platform(platform: str) -> str:

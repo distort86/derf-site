@@ -19,7 +19,10 @@ THUMBNAIL_URL = "https://www.googleapis.com/upload/youtube/v3/thumbnails/set"
 
 
 class YoutubeShortsClient:
-    """Upload one vertical MP4 to the D.E.R.F. YouTube channel."""
+    """Upload one vertical MP4 as a single Short (one ``videos.insert`` per wave).
+
+    Do not follow this with a second Studio upload of the same file as a regular video.
+    """
 
     def __init__(
         self,

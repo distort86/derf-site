@@ -69,6 +69,7 @@ class SelectionPolicy:
     official_owner_ids: frozenset[str]
     official_youtube_markers: tuple[str, ...]
     prefer_credit_patterns: tuple[str, ...]
+    blocked_source_urls: frozenset[str]
     blocked_events: tuple[BlockedEvent, ...]
     deprioritized_events: tuple[BlockedEvent, ...]
     strategy_order: tuple[str, ...]
@@ -111,15 +112,20 @@ class SelectionPolicy:
         """Return a second-queue event (e.g. unmixed festival board mix)."""
         return self._matching_event(candidate, self.deprioritized_events)
 
+    def source_url_is_blocked(self, source_url: str) -> bool:
+        """Return whether this VK/YouTube URL is banned for shorts."""
+        url = (source_url or "").strip().rstrip("/")
+        if not url:
+            return False
+        for banned in self.blocked_source_urls:
+            if url == banned or url == banned.rstrip("/"):
+                return True
+        return False
+
     def source_is_blocked(self, candidate: Mapping[str, Any]) -> bool:
-        """Return whether ``candidate`` matches a blocked event.
-
-        Args:
-            candidate: Source metadata with title, description, venue, and date.
-
-        Returns:
-            ``True`` when any blocked-event token appears on the candidate.
-        """
+        """Return whether ``candidate`` is banned by URL or blocked event."""
+        if self.source_url_is_blocked(str(candidate.get("source_url") or "")):
+            return True
         return self.matching_blocked_event(candidate) is not None
 
     def mix_label(self, candidate: Mapping[str, Any]) -> str:
@@ -216,6 +222,9 @@ def load_selection_policy(path: Path) -> SelectionPolicy:
         official_owner_ids=frozenset(str(owner) for owner in raw["official_owner_ids"]),
         official_youtube_markers=tuple(str(marker) for marker in raw["official_youtube_markers"]),
         prefer_credit_patterns=tuple(str(pattern) for pattern in raw["prefer_credit_patterns"]),
+        blocked_source_urls=frozenset(
+            str(url).strip().rstrip("/") for url in raw.get("blocked_source_urls") or ()
+        ),
         blocked_events=blocked,
         deprioritized_events=deprioritized,
         strategy_order=tuple(str(item) for item in raw["strategy_order"]),

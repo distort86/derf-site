@@ -6,7 +6,9 @@ max_duration_sec: 59
 min_views: 0
 max_age_days: null
 tie_score_ratio: 0.05
-repeat_song_days: 28
+# Cooldown = one full repertoire lap (distinct eligible titles). Same title = same anchor
+# song even from another VK master; re-count via sync-catalog `eligible_song_count` (13).
+repeat_song_days: 13
 max_clips_per_concert_date: 1
 black_pixel_reject_ratio: 0.40
 allowed_hosts:
@@ -27,7 +29,26 @@ prefer_credit_patterns:
   - Виктор Левченко
   - Ионотека multitrack
   - Ionoteka multitrack
+# VK/YouTube URLs never used for daily shorts (owner ban).
+blocked_source_urls:
+  # Premiere Concert St. Petersburg 2024-02-01 — owner: no shorts from this gig
+  - https://vkvideo.ru/video-211531138_456239027
+  - https://vk.com/video-211531138_456239027
+  - https://vkvideo.ru/video-211531138_456239028
+  - https://vk.com/video-211531138_456239028
+  - https://vkvideo.ru/video-211531138_456239029
+  - https://vk.com/video-211531138_456239029
+  - https://vkvideo.ru/video-211531138_456239030
+  - https://vk.com/video-211531138_456239030
+  - https://vkvideo.ru/video-211531138_456239031
+  - https://vk.com/video-211531138_456239031
 blocked_events:
+  - name: Premiere Concert St. Petersburg 2024-02-01
+    date: "2024-02-01"
+    match:
+      - Premiere Concert St. Petersburg
+      - Premiere Concert, St. Petersburg
+      - Premiere Concert
   - name: Underground Metal Fest 2026-11-15
     date: "2026-11-15"
     unmixed_live: true

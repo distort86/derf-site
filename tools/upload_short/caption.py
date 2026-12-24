@@ -43,6 +43,20 @@ class Caption:
             return f"{self.title}\n\n{body}"
         return body
 
+    def studio_single_line_caption(self) -> str:
+        """Return one line for TikTok Studio WebKit (multi-line ``insertText`` breaks uploads)."""
+        body = self.description_with_link.strip()
+        title = (self.title or "").strip()
+        if title and title not in body:
+            song_tail = title.split("—", 1)[-1].strip() if "—" in title else ""
+            if song_tail and body.lstrip().startswith(song_tail):
+                text = body
+            else:
+                text = f"{title}\n\n{body}"
+        else:
+            text = body
+        return " ".join(line.strip() for line in text.splitlines() if line.strip())
+
 
 def load_caption(source: str | Path) -> Caption:
     """Load a caption from a JSON file or a JSON object string.

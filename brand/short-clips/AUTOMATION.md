@@ -53,6 +53,8 @@ brand/short-clips/.venv/bin/pip install -r brand/short-clips/requirements.txt
 
    If Instagram text is wrong: `tools/upload_short/instagram_safari_edit.py` (logged-in Safari, response caption must match) or owner manual edit.
 
+   **TikTok:** operator sets **cover** and checks **review / visibility** in TikTok Studio; agent may audit **views** and **For You** via `tiktok-social` MCP (`WAVE-PLAYBOOK.md`).
+
 7. **Sync ledger** after verify passes (or owner confirms manual IG fix):
 
    ```bash

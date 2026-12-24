@@ -37,7 +37,8 @@ LOCAL_CALLBACK_HTTPS = "https://127.0.0.1:8765/callback"
 def oauth_scopes() -> str:
     """Scopes must match exactly what is enabled on the TikTok app (Login Kit + products)."""
     return (
-        os.environ.get("TIKTOK_SCOPES") or "user.info.basic,video.upload,video.manage"
+        os.environ.get("TIKTOK_SCOPES")
+        or "user.info.basic,video.upload,video.manage"
     ).strip()
 _LOCAL_TLS_CERT = Path.home() / ".config/derf/tiktok-oauth-local.crt"
 _LOCAL_TLS_KEY = Path.home() / ".config/derf/tiktok-oauth-local.key"

@@ -310,6 +310,35 @@ def pick_unused_concert_date(
     return None
 
 
+def repeat_song_key(song: str) -> str:
+    """Normalize catalog/rotation titles for ``repeat_song_days``."""
+    text = song.strip()
+    if not text:
+        return text
+    for ch in ("\u2014", "\u2013", "\u2212"):
+        text = text.replace(ch, "-")
+    for sep in (" -- ", " - ", ". "):
+        if sep in text:
+            return text.split(sep, 1)[0].strip()
+    parts = text.split()
+    if len(parts) >= 2 and len(parts[1]) == 10 and parts[1][4] == "-":
+        return parts[0]
+    return text
+
+
+def distinct_eligible_song_keys(
+    candidates: list[Mapping[str, Any]],
+    policy: SelectionPolicy,
+) -> frozenset[str]:
+    """Distinct song titles that may still anchor a short (after policy blocks)."""
+    keys: set[str] = set()
+    for row in candidates:
+        if not row.get("song") or policy.source_is_blocked(row):
+            continue
+        keys.add(repeat_song_key(str(row["song"])))
+    return frozenset(keys)
+
+
 def song_was_published_recently(
     song: str,
     published: list[Mapping[str, Any]],
@@ -317,10 +346,11 @@ def song_was_published_recently(
     repeat_song_days: int,
 ) -> bool:
     """Return whether ``song`` already went out inside the repeat window."""
-    if as_of is None:
+    if as_of is None or repeat_song_days <= 0:
         return False
+    key = repeat_song_key(song)
     for row in published:
-        if str(row.get("song") or "") != song:
+        if repeat_song_key(str(row.get("song") or "")) != key:
             continue
         published_on = parse_iso_date(row.get("date"))
         if published_on is None:

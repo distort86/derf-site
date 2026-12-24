@@ -83,23 +83,92 @@ def _live_upload(
             refresh_token=secrets["YOUTUBE_REFRESH_TOKEN"],
         ).upload(file_path, caption, cover)
     if platform == "vk":
+        return _upload_vk(file_path, caption, cover, http)
+    if platform == "instagram":
+        return _upload_instagram(file_path, caption, cover, http)
+    import os
+
+    use_studio = (os.environ.get("TIKTOK_USE_STUDIO") or "auto").strip().lower()
+    if use_studio == "always":
+        from upload_short.tiktok_studio import publish_via_studio
+
+        return publish_via_studio(Path(file_path), caption)
+    secrets = require_secrets(("TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET"))
+    try:
+        return TikTokClient(
+            http=http,
+            client_key=secrets["TIKTOK_CLIENT_KEY"],
+            client_secret=secrets["TIKTOK_CLIENT_SECRET"],
+            refresh_token=tiktok_refresh_token(),
+        ).upload(file_path, caption, cover)
+    except UploadError as exc:
+        message = str(exc).lower()
+        if "invalid_grant" in message or "refresh token" in message:
+            from upload_short.tiktok_safari_publish import publish_tiktok_from_safari
+
+            return publish_tiktok_from_safari(Path(file_path), caption)
+        if use_studio != "never" and (
+            "scope_not_authorized" in message
+            or "creator info failed" in message
+            or "scope required" in message
+            or "401" in message
+        ):
+            from upload_short.tiktok_studio import publish_via_studio
+
+            return publish_via_studio(Path(file_path), caption)
+        raise
+
+
+def _upload_vk(
+    file_path: str | Path,
+    caption: Caption,
+    cover: str | Path | None,
+    http: httpx.Client,
+) -> UploadResult:
+    try:
         secrets = require_secrets(VK_SECRETS)
         return VkClipsClient(
             http=http,
             access_token=secrets["VK_UPLOAD_TOKEN"],
             group_id=vk_group_id(),
         ).upload(file_path, caption, cover)
-    if platform == "instagram":
+    except UploadError as exc:
+        message = str(exc).lower()
+        if "group auth" in message or "group authorization" in message:
+            from upload_short.vk_bg_upload_clip import upload_vk_clip_from_safari
+            import json
+            import tempfile
+
+            payload = {
+                "title": caption.title,
+                "description": caption.description,
+                "full_video": caption.full_video,
+            }
+            with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
+                json.dump(payload, handle, ensure_ascii=False)
+                cap_path = handle.name
+            try:
+                out = upload_vk_clip_from_safari(Path(file_path), Path(cap_path))
+            finally:
+                Path(cap_path).unlink(missing_ok=True)
+            return UploadResult(id=str(out["id"]), url=str(out["url"]))
+        raise
+
+
+def _upload_instagram(
+    file_path: str | Path,
+    caption: Caption,
+    cover: str | Path | None,
+    http: httpx.Client,
+) -> UploadResult:
+    try:
         secrets = require_secrets(INSTAGRAM_SECRETS)
         return InstagramReelsClient(
             http=http,
             access_token=secrets["INSTAGRAM_ACCESS_TOKEN"],
             user_id=secrets["INSTAGRAM_USER_ID"],
         ).upload(file_path, caption, cover)
-    secrets = require_secrets(("TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET"))
-    return TikTokClient(
-        http=http,
-        client_key=secrets["TIKTOK_CLIENT_KEY"],
-        client_secret=secrets["TIKTOK_CLIENT_SECRET"],
-        refresh_token=tiktok_refresh_token(),
-    ).upload(file_path, caption, cover)
+    except UploadError:
+        from upload_short.instagram_safari_publish import publish_instagram_reel_from_safari
+
+        return publish_instagram_reel_from_safari(Path(file_path), caption)
