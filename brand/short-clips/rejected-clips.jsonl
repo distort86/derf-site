@@ -7,3 +7,5 @@
 {"clip_uid": "417e964eaceeaedb", "source_url": "https://vkvideo.ru/video-211531138_456239147", "start_sec": 69, "duration_sec": 35, "song": "Over'n'Over", "rejected_at": "2026-12-24", "note": "owner preview: weak take on alternate VK master (not Vollständig concert file)"}
 {"reject_scope": "song_rotation_skip", "song": "Over'n'Over", "rejected_at": "2026-12-24", "note": "owner: no strong fragment after Ionoteka + alternate masters"}
 {"reject_scope": "song_rotation_skip", "song": "Over'n'Over", "rejected_at": "2026-12-25", "note": "owner 25.12: do not re-propose Ionoteka 37s / whole 456239139 master; session 24.12 rejections lost from git — restored"}
+{"clip_uid": "2f39a47836ac3f25", "source_url": "https://vkvideo.ru/video-211531138_456239074", "start_sec": 69, "duration_sec": 35, "song": "Das Licht -- 2024-11-17", "rejected_at": "2025-12-26", "note": "owner preview: неудачное исполнение (Fish Fabrique 2024-11-17)"}
+{"reject_scope": "song_on_source", "source_url": "https://vkvideo.ru/video-211531138_456239074", "song": "Das Licht -- 2024-11-17", "rejected_at": "2025-12-26", "note": "owner: плохой концертный take — не предлагать эту запись для Das Licht"}
