@@ -24,11 +24,9 @@ Speak with the owner **in Russian**. Captions for clips stay **British English**
 
 Never skip approval gates. Never publish on a preview turn.
 
-<<<<<<< HEAD
-=======
 **Not approval:** «следующий шорт», «пора», «продолжай», «когда будет шорт» — run preview and present; do **not** call `approve_daily_short`, do not edit `daily-plan.yaml` to `approved: true`, and do not `--confirm` until the owner explicitly OKs **this** `clip_uid` and in-point. `NEEDS_DECISION` / preview grid → wait. See skill § What is not approval.
 
->>>>>>> 55916e8a (Record daily-shorts owner approval gate after unauthorized 2025-12-25 publish.)
+**Full-show song labels:** never assign a rotation title from energy hook alone on an unmapped full-concert file; require gallery `song` or `setlist-offsets.yaml` (see skill § Song title vs audio).
 ## YouTube (mandatory)
 
 One **Short** per anchor via API only. Never upload the same MP4 again in YouTube Studio as a regular long-form video. See `WAVE-PLAYBOOK.md`.

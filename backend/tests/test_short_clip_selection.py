@@ -17,7 +17,7 @@ if str(SHORT_CLIPS) not in sys.path:
 
 from short_clips.energy import search_hook_window
 from short_clips.offsets import load_setlist_offsets, resolve_setlist_offset
-from short_clips.plan import plan_clip_set
+from short_clips.plan import candidate_covers_song, plan_clip_set
 from short_clips.policy import load_selection_policy
 
 POLICY_PATH = SHORT_CLIPS / "selection-policy.yaml"
@@ -192,6 +192,27 @@ def test_plan_uses_setlist_offset_for_save_your_life(policy, offsets):
     assert clip["start_sec"] == 665
     assert clip["strategy_id"] == "setlist_offset"
     assert clip["approved"] is False
+
+
+IONOTEKA_UMF_IV_FULL = {
+    "source_url": "https://vkvideo.ru/video-211531138_456239147",
+    "title": "D.E.R.F. Underground Metal Fest IV (Ионотека, 2025-12-04, full live)",
+    "description": "Official community full concert.",
+    "views": 5000,
+    "venue": "Ионотека",
+    "date": "2025-12-04",
+    "duration_sec": 7200,
+    "width": 1920,
+    "height": 1080,
+    "full_show": True,
+}
+
+
+def test_unlabeled_full_show_does_not_cover_rotation_song_without_offset(policy, offsets):
+    candidate = dict(IONOTEKA_UMF_IV_FULL)
+    assert candidate.get("song") is None
+    assert candidate_covers_song(policy, offsets, candidate, "Over'n'Over") is False
+    assert candidate_covers_song(policy, offsets, candidate, "Vollständig") is True
 
 
 def test_full_show_without_offset_needs_decision(policy, offsets):

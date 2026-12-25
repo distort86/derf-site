@@ -62,7 +62,9 @@ def plan_clip_set(
                 }
             )
             continue
-        song_candidates = [row for row in candidates if candidate_covers_song(policy, row, song)]
+        song_candidates = [
+            row for row in candidates if candidate_covers_song(policy, offsets, row, song)
+        ]
         blocked_rows = [row for row in song_candidates if policy.source_is_blocked(row)]
         for row in blocked_rows:
             rejected.append(
@@ -256,15 +258,22 @@ def score_candidate(policy: SelectionPolicy, candidate: Mapping[str, Any]) -> fl
 
 def candidate_covers_song(
     policy: SelectionPolicy,
+    offsets: SetlistOffsets,
     candidate: Mapping[str, Any],
     song: str,
 ) -> bool:
-    """Return whether ``candidate`` can supply ``song``."""
+    """Return whether ``candidate`` can supply ``song``.
+
+    Full-concert masters without a gallery ``song`` field only cover a title when
+    ``setlist-offsets.yaml`` has an in-point for that ``(source_url, song)`` pair.
+    Energy hook search must not invent a rotation song on an unmapped full show.
+    """
     labelled = str(candidate.get("song") or "")
     if labelled:
         return labelled == song
     if policy.source_is_full_show(candidate):
-        return True
+        source_url = str(candidate.get("source_url") or "")
+        return resolve_setlist_offset(offsets, source_url, song) is not None
     return song.lower() in candidate_text(candidate)
 
 

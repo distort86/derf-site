@@ -45,7 +45,9 @@ Strategies run in the policy order. The first match wins unless the candidate al
 
 `repeat_chorus` is reserved for a later revision. Version 1 does not guess song structure.
 
-If the only source is a full-show file and the song has no setlist offset, plan stops. If energy search finds a flat level, the audio is treated as speech or tuning, not a song, and plan stops.
+If the only source is a full-show file and the song has no setlist offset, plan stops. A full-show row without a gallery `song` field does **not** enter the candidate pool for arbitrary rotation titles; it only matches songs listed under that `source_url` in `setlist-offsets.yaml`. `propose-daily` and `preview-daily` must not call energy hook search on such a full show to fill `start_sec` and still keep the rotation song name—that would mislabel the audible track.
+
+If energy search finds a flat level, the audio is treated as speech or tuning, not a song, and plan stops.
 
 ## Layer C — crop
 

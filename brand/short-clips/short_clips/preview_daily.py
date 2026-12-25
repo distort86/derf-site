@@ -168,7 +168,11 @@ def preview_daily(
     resolved = resolve_candidates(package_root, as_of=on)
     ledger = load_ledger(package_root / "ledger.jsonl")
     from short_clips.hook_resolve import find_alternate_hook_start
-    from short_clips.propose_daily import FALLBACK_AFTER_REJECTS_ON_MASTER, _try_fallback_master
+    from short_clips.propose_daily import (
+        FALLBACK_AFTER_REJECTS_ON_MASTER,
+        _full_show_blocks_hook,
+        _try_fallback_master,
+    )
     from short_clips.rejected import (
         rejected_clip_uids,
         rejected_source_song_pairs,
@@ -188,6 +192,9 @@ def preview_daily(
         package_root / "ledger.jsonl",
     ) or [str(s) for s in resolved.get("rotation") or ()]
     candidates = [dict(row) for row in resolved.get("candidates") or ()]
+    candidates_by_url = {
+        str(row.get("source_url") or ""): row for row in candidates if row.get("source_url")
+    }
     published_history = [
         {"song": row.get("song"), "date": (row.get("published_at") or "")[:10]}
         for row in ledger
@@ -212,6 +219,9 @@ def preview_daily(
         if clip.get("needs_decision") or clip.get("start_sec") is None:
             from short_clips.hook_resolve import resolve_hook_start_sec
 
+            hook_url = str(clip.get("source_url") or "")
+            if _full_show_blocks_hook(policy, offsets, candidates_by_url, hook_url, song):
+                continue
             hook = resolve_hook_start_sec(policy, clip, media_root)
             if hook.get("start_sec") is None:
                 continue
@@ -225,6 +235,8 @@ def preview_daily(
         if source_song_pair_rejected(rejected_takes, source_url, song_name):
             fb_only = _try_fallback_master(
                 policy,
+                offsets,
+                candidates_by_url,
                 clip,
                 duration=duration,
                 media_root=media_root,
@@ -241,6 +253,8 @@ def preview_daily(
             if len(rejected_on_master) >= FALLBACK_AFTER_REJECTS_ON_MASTER:
                 fb = _try_fallback_master(
                     policy,
+                    offsets,
+                    candidates_by_url,
                     clip,
                     duration=duration,
                     media_root=media_root,
@@ -264,6 +278,8 @@ def preview_daily(
                 if alt.get("start_sec") is None:
                     fb = _try_fallback_master(
                         policy,
+                        offsets,
+                        candidates_by_url,
                         clip,
                         duration=duration,
                         media_root=media_root,

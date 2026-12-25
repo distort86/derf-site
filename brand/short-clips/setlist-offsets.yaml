@@ -9,6 +9,13 @@ full_shows:
     songs:
       Save Your Life:
         start_sec: 665
+  - source_id: "456239147"
+    source_url: "https://vkvideo.ru/video-211531138_456239147"
+    venue: "Ионотека"
+    date: "2025-12-04"
+    songs:
+      Vollständig:
+        start_sec: 140
 song_uploads:
   - source_id: "456239141"
     source_url: "https://vkvideo.ru/video-211531138_456239141"

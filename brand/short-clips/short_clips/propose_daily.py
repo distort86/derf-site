@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 import yaml
 
 from short_clips.clip_uid import clip_uid
 from short_clips.ledger import load_ledger, published_clip_uids, published_source_songs
-from short_clips.offsets import load_setlist_offsets
+from short_clips.offsets import load_setlist_offsets, resolve_setlist_offset
 from short_clips.plan import plan_clip_set
 from short_clips.policy import load_selection_policy
 from short_clips.catalog import next_rotation_for_publish, resolve_candidates
@@ -30,8 +30,24 @@ DEFAULT_MEDIA_ROOT = Path("/tmp/derf-media/vk")
 FALLBACK_AFTER_REJECTS_ON_MASTER = 3
 
 
+def _full_show_blocks_hook(
+    policy: Any,
+    offsets: Any,
+    candidates_by_url: dict[str, Mapping[str, Any]],
+    source_url: str,
+    song: str,
+) -> bool:
+    """Return whether energy hook must not run on this full-show master for ``song``."""
+    master = candidates_by_url.get(source_url) or {}
+    return policy.source_is_full_show(master) and resolve_setlist_offset(
+        offsets, source_url, song
+    ) is None
+
+
 def _try_fallback_master(
     policy: Any,
+    offsets: Any,
+    candidates_by_url: dict[str, Mapping[str, Any]],
     clip: dict[str, Any],
     *,
     duration: int,
@@ -58,6 +74,9 @@ def _try_fallback_master(
             trial["score"] = fb["score"]
         if fb.get("mix_label"):
             trial["mix_label"] = fb["mix_label"]
+        song_name = str(clip.get("song") or "")
+        if _full_show_blocks_hook(policy, offsets, candidates_by_url, url, song_name):
+            continue
         hook = resolve_hook_start_sec(policy, trial, media_root)
         if hook.get("start_sec") is None:
             continue
@@ -144,6 +163,9 @@ def propose_daily(
     skipped: list[dict[str, str]] = []
     needs_decision = False
     chosen: dict[str, Any] | None = None
+    candidates_by_url = {
+        str(row.get("source_url") or ""): row for row in candidates if row.get("source_url")
+    }
 
     for song in rotation:
         if song_skipped_for_day(song, skip_songs_today):
@@ -170,6 +192,8 @@ def propose_daily(
             duration_probe = int(clip.get("duration_sec") or policy.duration_sec)
             fb_only = _try_fallback_master(
                 policy,
+                offsets,
+                candidates_by_url,
                 clip,
                 duration=duration_probe,
                 media_root=DEFAULT_MEDIA_ROOT,
@@ -185,6 +209,14 @@ def propose_daily(
             skipped.append({"song": song, "reason": str(clip.get("decision_reason") or "skipped")})
             continue
         if clip.get("needs_decision") or clip.get("start_sec") is None:
+            if _full_show_blocks_hook(policy, offsets, candidates_by_url, source_url, song):
+                skipped.append(
+                    {
+                        "song": song,
+                        "reason": "full-show master without setlist_offset for this song",
+                    }
+                )
+                continue
             hook = resolve_hook_start_sec(policy, clip, DEFAULT_MEDIA_ROOT)
             if hook.get("start_sec") is not None:
                 clip["start_sec"] = int(hook["start_sec"])
@@ -214,6 +246,8 @@ def propose_daily(
             if len(rejected_on_master) >= FALLBACK_AFTER_REJECTS_ON_MASTER:
                 picked = _try_fallback_master(
                     policy,
+                    offsets,
+                    candidates_by_url,
                     clip,
                     duration=duration,
                     media_root=DEFAULT_MEDIA_ROOT,
@@ -243,6 +277,8 @@ def propose_daily(
             else:
                 fallback = _try_fallback_master(
                     policy,
+                    offsets,
+                    candidates_by_url,
                     clip,
                     duration=duration,
                     media_root=DEFAULT_MEDIA_ROOT,

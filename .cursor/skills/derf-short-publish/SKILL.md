@@ -60,15 +60,15 @@ Failed owner previews go to **`brand/short-clips/rejected-clips.jsonl`** as one 
 
 Show the owner **`vertical_mp4` (9:16)** — that is the publishable short. Horizontal listen files are optional.
 
-<<<<<<< HEAD
-Then: SEO per platform → explicit approval → `render-set` → `publish_short_wave` preview → `--confirm`.
-=======
 Then: SEO per platform → **explicit approval** → `render-set` → `publish_short_wave` preview → `--confirm`.
 
 ### What is not approval
 
 Requests such as «пора делать следующий шорт», «продолжай автоматизацию», or «когда будет следующий шорт» mean **continue the funnel** (`sync-catalog` → `preview-daily` → present in chat)—**not** live publish. The agent must **not** set `approved: true` in `daily-plan.yaml`. If `preview-daily` returns `NEEDS_DECISION` or «preview grid required», stop until the owner picks a window or another take. `render-set`, `publish-today --confirm`, and MCP writes run only after an explicit owner phrase on **this** anchor (`публикуй`, `ок этот ролик`, `да, N с`, …) matching the shown `clip_uid`. Yesterday’s or another platform’s approval **does not** carry over.
->>>>>>> 55916e8a (Record daily-shorts owner approval gate after unauthorized 2025-12-25 publish.)
+
+### Song title vs audio (full-show masters)
+
+The **`song`** field on a daily anchor is never inferred from an energy hook on an unmapped full-concert VK file. Eligibility requires a gallery `song` label or a row in **`setlist-offsets.yaml`** for that `(source_url, song)`. If `propose-daily` would cut a full show without such a mapping, skip that rotation title and try the next—do not label the MP4 after rotation alone (e.g. Over'n'Over on `456239147` while the audio is **Vollständig** @ 140 s).
 
 **Instagram — квадрат 1:1:** для Reels/ленты не заливать только 9:16. `render-set` пишет пару файлов в `out/`: вертикаль `01-song.mp4` и **квадрат** `01-song-ig-square.mp4` (1080×1080, центральный кроп). CLI `publish … --platform instagram` и ручной залив в Safari берут **квадрат**; в `captions.json` по-прежнему один `file` (вертикаль — якорь сета).
 
