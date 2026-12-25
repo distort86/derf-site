@@ -20,6 +20,10 @@ export function fetchEvents(lang) {
   return api.get('/api/v1/events', { params: { lang } }).then((response) => response.data || [])
 }
 
+export function fetchEvent(eventId, lang) {
+  return api.get(`/api/v1/events/${eventId}`, { params: { lang } }).then((response) => response.data)
+}
+
 export function fetchSiteLinks() {
   return api.get('/api/v1/content/links').then((response) => response.data || [])
 }

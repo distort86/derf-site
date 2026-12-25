@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Run brand/short-clips CLI from the repository root.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [[ ! -f "${ROOT}/brand/short-clips/short_clips/publish_today.py" ]]; then
+  echo "short-clips: daily automation is missing on this git branch." >&2
+  echo "  git fetch origin feature/daily-shorts-automation" >&2
+  echo "  git checkout feature/daily-shorts-automation" >&2
+  echo "Do not git reset feature/daily-shorts-automation to main/issue-* (strips publish-today, verify, safari-bg)." >&2
+  exit 2
+fi
+export PYTHONPATH="${ROOT}/brand/short-clips:${ROOT}/tools:${PYTHONPATH:-}"
+DERF_UPLOAD_ENV="${HOME}/.config/derf/upload-short.env"
+if [[ -f "${DERF_UPLOAD_ENV}" ]]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "${DERF_UPLOAD_ENV}"
+  set +a
+fi
+LOCAL_VENV_BIN="${ROOT}/brand/short-clips/.venv/bin"
+LOCAL_VENV="${LOCAL_VENV_BIN}/python3"
+if [[ -d "${LOCAL_VENV_BIN}" ]]; then
+  export PATH="${LOCAL_VENV_BIN}:${PATH}"
+fi
+BACKEND_VENV="${ROOT}/backend/.venv/bin/python3"
+if [[ -x "${LOCAL_VENV}" ]]; then
+  PYTHON="${LOCAL_VENV}"
+elif [[ -x "${BACKEND_VENV}" ]]; then
+  PYTHON="${BACKEND_VENV}"
+else
+  PYTHON="python3"
+fi
+exec "${PYTHON}" "${ROOT}/brand/short-clips/short-clips" "$@"

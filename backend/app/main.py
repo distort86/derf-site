@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app import models
-from app.api.v1 import auth, chat, content, events, forum, media
+from app.api.v1 import analytics, auth, chat, content, events, forum, media
 from app.core.config import settings
 from app.crud import seed_default_content
 from app.db.session import init_db
@@ -35,6 +35,7 @@ async def startup_event() -> None:
     await seed_default_content()
 
 
+app.include_router(analytics.router, prefix="/api/v1/analytics", tags=["analytics"])
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["auth"])
 app.include_router(content.router, prefix="/api/v1/content", tags=["content"])
 app.include_router(events.router, prefix="/api/v1", tags=["events"])

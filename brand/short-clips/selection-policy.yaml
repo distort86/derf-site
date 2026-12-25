@@ -1,0 +1,90 @@
+# Versioned rules for choosing a concert recording and an in-point.
+# Issue #235. `short-clips plan` reads this file before any download or render.
+version: 1
+duration_sec: 35
+max_duration_sec: 59
+min_views: 0
+max_age_days: null
+tie_score_ratio: 0.05
+# Cooldown = one full repertoire lap (distinct eligible titles). Same title = same anchor
+# song even from another VK master; re-count via sync-catalog `eligible_song_count` (13).
+repeat_song_days: 13
+max_clips_per_concert_date: 1
+black_pixel_reject_ratio: 0.40
+allowed_hosts:
+  - vkvideo.ru
+  - www.vkvideo.ru
+  - vk.com
+  - www.vk.com
+  - youtube.com
+  - www.youtube.com
+  - youtu.be
+official_owner_ids:
+  - "211531138"
+official_youtube_markers:
+  - "@D_E_R_F"
+  - "/@D_E_R_F"
+prefer_credit_patterns:
+  - Viktor Levchenko
+  - Виктор Левченко
+  - Ионотека multitrack
+  - Ionoteka multitrack
+# VK/YouTube URLs never used for daily shorts (owner ban).
+blocked_source_urls:
+  # Premiere Concert St. Petersburg 2024-02-01 — owner: no shorts from this gig
+  - https://vkvideo.ru/video-211531138_456239027
+  - https://vk.com/video-211531138_456239027
+  - https://vkvideo.ru/video-211531138_456239028
+  - https://vk.com/video-211531138_456239028
+  - https://vkvideo.ru/video-211531138_456239029
+  - https://vk.com/video-211531138_456239029
+  - https://vkvideo.ru/video-211531138_456239030
+  - https://vk.com/video-211531138_456239030
+  - https://vkvideo.ru/video-211531138_456239031
+  - https://vk.com/video-211531138_456239031
+blocked_events:
+  - name: Premiere Concert St. Petersburg 2024-02-01
+    date: "2024-02-01"
+    match:
+      - Premiere Concert St. Petersburg
+      - Premiere Concert, St. Petersburg
+      - Premiere Concert
+  - name: Underground Metal Fest 2026-11-15
+    date: "2026-11-15"
+    unmixed_live: true
+    match:
+      - Underground Metal Fest 2026-11-15
+      - Underground Metal Fest 15.11.2026
+# Second queue: allow only when no better mixed source exists for the song.
+deprioritized_events:
+  - name: Svezhest Fest Fish Fabrique 2026-12-19
+    date: "2026-12-19"
+    unmixed_live: true
+    match:
+      - Свежесть Фест
+      - Svezhest Fest
+      - Fish Fabrique, 2026-12-19
+strategy_order:
+  - hook_window_manual
+  - setlist_offset
+  - hook_window_search
+  - avoid_fade
+hook_window_search:
+  search_span_sec: 120
+  sample_count: 8
+  metric: rms
+  flat_energy_ratio: 0.08
+avoid_fade:
+  skip_head_sec: 5
+  skip_tail_sec: 5
+  silence_hold_sec: 2
+  silence_rms: 200
+crop_presets:
+  crop_preset_ionoteka_widescreen:
+    source_width: 1920
+    source_height: 1080
+    crop: "608:1080:656:0"
+  crop_preset_stage_720p:
+    source_width: 1280
+    source_height: 720
+    crop: "405:720:crop_x:0"

@@ -1,0 +1,18 @@
+{
+  "name": "derf-shorts-publisher",
+  "private": true,
+  "type": "module",
+  "description": "Daily D.E.R.F. shorts dialog: propose, SEO captions, approve, publish wave.",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "dev": "agent-sdk dev"
+  },
+  "dependencies": {
+    "@grok/agent-sdk": "^0.8.5",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "6.0.3"
+  }
+}

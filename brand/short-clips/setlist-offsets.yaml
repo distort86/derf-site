@@ -1,0 +1,32 @@
+# Curated in-points from the accepted issue #96 clip set.
+# Full-show rows are setlist offsets. Song-scoped rows are accepted manual windows.
+version: 1
+full_shows:
+  - source_id: "456239142"
+    source_url: "https://vkvideo.ru/video-211531138_456239142"
+    venue: "Jam Fest, Money Honey"
+    date: "2025-10-26"
+    songs:
+      Save Your Life:
+        start_sec: 665
+song_uploads:
+  - source_id: "456239141"
+    source_url: "https://vkvideo.ru/video-211531138_456239141"
+    song: Schmerz
+    start_sec: 66
+  - source_id: "456239144"
+    source_url: "https://vkvideo.ru/video-211531138_456239144"
+    song: You
+    start_sec: 48
+  - source_id: "456239128"
+    source_url: "https://vkvideo.ru/video-211531138_456239128"
+    song: Вампир
+    start_sec: 69
+  - source_id: "456239176"
+    source_url: "https://vkvideo.ru/video-211531138_456239176"
+    song: Time of Requital
+    start_sec: 48
+  - source_id: "456239063"
+    source_url: "https://vkvideo.ru/video-211531138_456239063"
+    song: Existential Misery. 2024-10-27
+    start_sec: 25

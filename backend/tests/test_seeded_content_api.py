@@ -11,6 +11,24 @@ def test_home_content_includes_seeded_db_data(client):
     assert len(data["site_links"]) > 0
 
 
+def test_curated_december_shows_are_listed(client):
+    response = client.get("/api/v1/events", params={"lang": "ru"})
+    assert response.status_code == 200
+    events = response.json()
+    starts = {item["start_at"][:10] for item in events}
+    assert "2026-12-27" in starts
+    assert "2026-12-30" in starts
+
+    garage = next(item for item in events if item["start_at"].startswith("2026-12-27"))
+    assert "ГаражСарай" in garage["venue"]
+    assert garage.get("image_url")
+    assert garage.get("directions_url")
+
+    home = client.get("/api/v1/content/home", params={"lang": "ru"}).json()
+    assert len(home["upcoming_events"]) >= 2
+    assert home["next_event"]["start_at"].startswith("2026-12-27")
+
+
 def test_links_endpoint_returns_seeded_links(client):
     response = client.get("/api/v1/content/links")
     assert response.status_code == 200
@@ -18,7 +36,7 @@ def test_links_endpoint_returns_seeded_links(client):
     assert len(links) >= 4
 
     keys = {item["key"] for item in links}
-    assert {"vk", "youtube", "vk-video", "bandlink"}.issubset(keys)
+    assert {"vk", "youtube", "vk-video", "tiktok", "bandlink"}.issubset(keys)
 
 
 def test_media_endpoint_respects_lang_filter(client):

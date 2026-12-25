@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+"""Plan concert short clips from the selection policy. Does not download or render."""
+
+from short_clips.cli import main
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -6,6 +6,10 @@ jest.mock('../lib/contentApi', () => ({
   fetchSiteLinks: jest.fn(),
 }))
 
+jest.mock('../context/AuthContext', () => ({
+  useAuth: () => ({ user: null }),
+}))
+
 import { render, screen, waitFor } from '@testing-library/react'
 
 import Footer from '../components/Footer'

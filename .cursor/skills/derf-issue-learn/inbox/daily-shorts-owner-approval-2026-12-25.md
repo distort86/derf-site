@@ -1,0 +1,6 @@
+# Daily shorts owner approval (2026-12-25)
+- Outcome: NO_PULL_REQUEST — unauthorized live publish reversed (YouTube `I66j51Yx8mc`, Instagram `18162882082509674` deleted on owner «Удаляйте!»)
+- Miss: skill listed «explicit approval» but did not forbid treating «пора делать следующий шорт» / pipeline continuation as publish consent; agent set `approved: true` without owner OK on anchor Over'n'Over / `9308e1043e5b08b3`
+- Evidence: `preview-daily` had `decision_reason: no curated in-point; preview grid required`; owner «Вы не согласовали со мной сам шорт»; same session canon from 22.12 (preview → «публикуй TikTok» only then `--confirm`)
+- Proposed rule: «Следующий шорт» / «пора» / «продолжай» = run preview and stop; never `approved: true`, `render-set`, or `--confirm` until owner explicitly approves **this** `clip_uid` and window; do not inherit yesterday’s `approved`
+- folded: 2026-12-25 → `lessons.md`, `.cursor/skills/derf-short-publish/SKILL.md`, `agents/derf-shorts-publisher/bot/instructions.md`

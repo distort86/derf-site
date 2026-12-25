@@ -33,6 +33,8 @@ class Event(SQLModel, table=True):
     start_at: datetime = Field(index=True)
     ticket_url: Optional[str] = None
     source_url: Optional[str] = None
+    directions_url: Optional[str] = None
+    image_url: Optional[str] = None
     is_cancelled: bool = Field(default=False, index=True)
     translations: List["EventTranslation"] = Relationship(back_populates="event")
 
@@ -129,3 +131,12 @@ class ChatMessage(SQLModel, table=True):
     sender_id: Optional[int] = Field(default=None, index=True)
     content: str
     sent_at: datetime = Field(default_factory=datetime.utcnow, index=True)
+
+
+class PageView(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    path: str = Field(index=True)
+    lang: Optional[str] = Field(default=None, index=True)
+    referrer_host: Optional[str] = Field(default=None, index=True)
+    visitor_id: str = Field(index=True)
+    created_at: datetime = Field(default_factory=datetime.utcnow, index=True)

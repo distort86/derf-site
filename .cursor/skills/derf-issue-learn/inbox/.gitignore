@@ -1,0 +1,9 @@
+# Inbox drafts from issue workers — fold into lessons.md; do not commit bulk.
+issue-*.md
+issue-promo-*.md
+pr-*.md
+wave-*.md
+
+# Exception: keep folded wave/topic notes tracked explicitly in git when needed.
+!daily-shorts-tiktok.md
+!wave-2026-12-24.md

@@ -71,7 +71,7 @@ async def home_content(lang: Optional[str] = Query(default=None)):
     press = await list_press_items(lang=lang)
     site_links = await list_site_links()
     latest_release = ReleaseRead(**releases[0]) if releases else None
-    next_event = None
+    upcoming_events: list[EventRead] = []
     now = datetime.utcnow()
     for event in events:
         start_at = event.get('start_at')
@@ -82,11 +82,12 @@ async def home_content(lang: Optional[str] = Query(default=None)):
         except ValueError:
             continue
         if event_dt >= now and not event.get('is_cancelled'):
-            next_event = EventRead(**event)
-            break
+            upcoming_events.append(EventRead(**event))
+    next_event = upcoming_events[0] if upcoming_events else None
     return HomeContent(
         latest_release=latest_release,
         next_event=next_event,
+        upcoming_events=upcoming_events[:5],
         featured_media=_as_model_list(media[:6], MediaItemRead),
         press_items=_as_model_list(press[:4], PressItemRead),
         site_links=_as_model_list(site_links, SiteLinkRead),

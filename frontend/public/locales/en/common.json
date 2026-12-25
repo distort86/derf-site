@@ -27,6 +27,7 @@
     "forum": "Forum",
     "chat": "Live chat",
     "upcomingShows": "Upcoming shows",
+    "decemberShows": "December — two shows",
     "pastShows": "Past shows",
     "threads": "Threads",
     "recentMessages": "Recent messages"
@@ -44,7 +45,11 @@
     "logout": "Log out",
     "loadMore": "Load more",
     "tickets": "Tickets",
-    "source": "Source"
+    "source": "Source",
+    "poster": "Poster",
+    "directions": "Directions",
+    "eventDetails": "Details",
+    "reserveTable": "Tables"
   },
   "auth": {
     "title": "Account",
@@ -53,7 +58,9 @@
     "password": "Password",
     "welcome": "Signed in as",
     "guest": "Guest mode",
-    "subtitle": "Use JWT from the official backend to sign in or register."
+    "subtitle": "Use JWT from the official backend to sign in or register.",
+    "failed": "Sign-in failed. Check the username and password.",
+    "notAdmin": "This account is not an administrator."
   },
   "empty": {
     "releases": "No releases yet.",
@@ -65,7 +72,27 @@
   },
   "footer": {
     "rights": "All rights reserved.",
-    "social": "Official links"
+    "social": "Official links",
+    "analytics": "Page views are counted on this site.",
+    "stats": "Visit summary"
+  },
+  "stats": {
+    "title": "Visits",
+    "lead": "The last 30 days on this site: page views and distinct visitors. The same browser on the same page is counted once per few seconds.",
+    "pageviews": "Page views",
+    "visitors": "Visitors",
+    "direct": "Direct visits",
+    "pages": "Pages",
+    "languages": "Languages",
+    "referrers": "Referrers",
+    "empty": "No page views yet.",
+    "loading": "Loading the summary…",
+    "unavailable": "The visit summary is unavailable.",
+    "loginRequired": "The visit summary is available only to a signed-in administrator.",
+    "forbidden": "This account is not an administrator.",
+    "signIn": "Sign in",
+    "externalOn": "Cities and the click map are in the Yandex Metrica and Google Analytics accounts connected to this build.",
+    "externalOff": "Yandex and Google counter numbers are not in this build yet. This page shows the site's own counter."
   },
   "locale": {
     "english": "English",

@@ -1,0 +1,1 @@
+../../../agents/derf-ticket-runner/bot/skills/issue-worker.md

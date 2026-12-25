@@ -1,0 +1,41 @@
+version: 1
+week_start: '2026-12-25'
+primary_platform: tiktok
+wave:
+  tiktok: 0
+  youtube: 0
+  vk: 0
+  instagram: 0
+tasks:
+- date: '2026-12-25'
+  platform: tiktok
+  clip_uid: 58641335d51d05a8
+  song: Existential Misery. 2024-10-27
+  file: 01-existential-misery-2024-10-27-2024-10-27.mp4
+  set_dir: /tmp/derf-short-clips/2026-12-25/2026-12-25
+  anchor_date: '2026-12-25'
+  primary: true
+- date: '2026-12-25'
+  platform: youtube
+  clip_uid: 58641335d51d05a8
+  song: Existential Misery. 2024-10-27
+  file: 01-existential-misery-2024-10-27-2024-10-27.mp4
+  set_dir: /tmp/derf-short-clips/2026-12-25/2026-12-25
+  anchor_date: '2026-12-25'
+  primary: false
+- date: '2026-12-25'
+  platform: vk
+  clip_uid: 58641335d51d05a8
+  song: Existential Misery. 2024-10-27
+  file: 01-existential-misery-2024-10-27-2024-10-27.mp4
+  set_dir: /tmp/derf-short-clips/2026-12-25/2026-12-25
+  anchor_date: '2026-12-25'
+  primary: false
+- date: '2026-12-25'
+  platform: instagram
+  clip_uid: 58641335d51d05a8
+  song: Existential Misery. 2024-10-27
+  file: 01-existential-misery-2024-10-27-2024-10-27.mp4
+  set_dir: /tmp/derf-short-clips/2026-12-25/2026-12-25
+  anchor_date: '2026-12-25'
+  primary: false

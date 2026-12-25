@@ -52,6 +52,11 @@ class ReleaseRead(BaseModel):
     sort_order: int = 0
 
 
+class EventTranslationPayload(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+
+
 class EventCreate(BaseModel):
     title: str
     venue: Optional[str] = None
@@ -59,8 +64,25 @@ class EventCreate(BaseModel):
     start_at: datetime
     ticket_url: Optional[str] = None
     source_url: Optional[str] = None
+    directions_url: Optional[str] = None
+    image_url: Optional[str] = None
+    is_cancelled: bool = False
     lang: str = "en"
     description: Optional[str] = None
+    translations: Optional[dict[str, EventTranslationPayload]] = None
+
+
+class EventUpdate(BaseModel):
+    title: Optional[str] = None
+    venue: Optional[str] = None
+    city: Optional[str] = None
+    start_at: Optional[datetime] = None
+    ticket_url: Optional[str] = None
+    source_url: Optional[str] = None
+    directions_url: Optional[str] = None
+    image_url: Optional[str] = None
+    is_cancelled: Optional[bool] = None
+    translations: Optional[dict[str, EventTranslationPayload]] = None
 
 
 class EventRead(BaseModel):
@@ -71,6 +93,8 @@ class EventRead(BaseModel):
     start_at: datetime
     ticket_url: Optional[str] = None
     source_url: Optional[str] = None
+    directions_url: Optional[str] = None
+    image_url: Optional[str] = None
     is_cancelled: bool = False
     description: Optional[str] = None
 
@@ -138,6 +162,7 @@ class PostRead(BaseModel):
 class HomeContent(BaseModel):
     latest_release: Optional[ReleaseRead] = None
     next_event: Optional[EventRead] = None
+    upcoming_events: list[EventRead] = []
     featured_media: list[MediaItemRead] = []
     press_items: list[PressItemRead] = []
     site_links: list[SiteLinkRead] = []

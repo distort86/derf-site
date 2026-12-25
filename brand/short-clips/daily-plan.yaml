@@ -1,0 +1,15 @@
+id: daily-2026-12-25
+status: ready
+duration_sec: 35
+clips:
+- song: Existential Misery. 2024-10-27
+  source_url: https://vkvideo.ru/video-211531138_456239063
+  start_sec: 25
+  duration_sec: 35
+  strategy_id: hook_window_manual
+  clip_uid: 58641335d51d05a8
+  output_file: 01-existential-misery-2024-10-27-2024-10-27.mp4
+  set_dir: /tmp/derf-short-clips/2026-12-25/2026-12-25
+  approved: true
+  needs_decision: false
+  decision_reason: ''

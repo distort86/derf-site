@@ -5,6 +5,7 @@ import { useTranslation } from 'next-i18next'
 import { useEffect, useMemo, useState } from 'react'
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations'
 
+import EventCard from '../components/EventCard'
 import Hero from '../components/Hero'
 import { useSiteSettings } from '../context/SiteSettingsContext'
 import { fetchHomeContent, fetchMediaList } from '../lib/contentApi'
@@ -54,6 +55,14 @@ export default function Home() {
 
   const latestRelease = home?.latest_release || null
   const nextShow = home?.next_event || null
+  const upcomingShows = home?.upcoming_events?.length ? home.upcoming_events : nextShow ? [nextShow] : []
+  const decemberShows = useMemo(() => {
+    return upcomingShows.filter((event) => {
+      if (!event?.start_at) return false
+      const date = new Date(event.start_at)
+      return date.getFullYear() === 2026 && date.getMonth() === 11
+    })
+  }, [upcomingShows])
   const heroBackground = useMemo(() => {
     const mediaPool = featuredMedia.length ? featuredMedia : home?.featured_media || []
     const candidate = mediaPool.find((item) => item.media_type === 'photo') || mediaPool[0]
@@ -85,17 +94,32 @@ export default function Home() {
           </article>
 
           <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl">
-            <div className="text-xs uppercase tracking-[0.24em] text-zinc-500">{t('sections.nextShow')}</div>
-            <h2 className="mt-3 text-2xl font-semibold text-white">{nextShow?.title || t('empty.events')}</h2>
-            {nextShow ? (
-              <div className="mt-3 space-y-2 text-sm text-zinc-400">
-                <p>{[nextShow.venue, nextShow.city].filter(Boolean).join(' · ')}</p>
-                <p>{formatDate(nextShow.start_at, locale)}</p>
+            <div className="text-xs uppercase tracking-[0.24em] text-zinc-500">
+              {decemberShows.length > 1 ? t('sections.decemberShows') : t('sections.nextShow')}
+            </div>
+            {decemberShows.length > 1 ? (
+              <div className="mt-5 space-y-4">
+                {decemberShows.map((event) => (
+                  <EventCard key={event.id} event={event} locale={locale} />
+                ))}
               </div>
-            ) : null}
-            <Link href="/shows" className="mt-5 inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-zinc-100">
-              {t('sections.shows')}
-            </Link>
+            ) : (
+              <>
+                <h2 className="mt-3 text-2xl font-semibold text-white">{nextShow?.title || t('empty.events')}</h2>
+                {nextShow ? (
+                  <div className="mt-3 space-y-2 text-sm text-zinc-400">
+                    <p>{[nextShow.venue, nextShow.city].filter(Boolean).join(' · ')}</p>
+                    <p>{formatDate(nextShow.start_at, locale)}</p>
+                  </div>
+                ) : null}
+                <Link
+                  href={nextShow?.id ? `/shows/${nextShow.id}` : '/shows'}
+                  className="mt-5 inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-zinc-100"
+                >
+                  {nextShow?.id ? t('actions.eventDetails') : t('sections.shows')}
+                </Link>
+              </>
+            )}
           </article>
 
           <article className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl">

@@ -37,8 +37,9 @@ describe('components', () => {
       />
     )
     expect(screen.getByText('Show')).toBeInTheDocument()
+    expect(screen.getByText('actions.eventDetails')).toBeInTheDocument()
     expect(screen.getByText('actions.tickets')).toBeInTheDocument()
-    expect(screen.getByText('actions.source')).toBeInTheDocument()
+    expect(screen.getByText('actions.poster')).toBeInTheDocument()
   })
 
   it('renders MediaGrid list and null on empty', () => {

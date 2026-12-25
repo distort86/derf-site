@@ -1,10 +1,13 @@
+import Link from 'next/link'
 import { useTranslation } from 'next-i18next'
 import { useEffect, useState } from 'react'
 
+import { useAuth } from '../context/AuthContext'
 import { fetchSiteLinks } from '../lib/contentApi'
 
 export default function Footer() {
   const { t } = useTranslation('common')
+  const { user } = useAuth()
   const year = new Date().getFullYear()
   const [links, setLinks] = useState([])
 
@@ -27,6 +30,14 @@ export default function Footer() {
           <div className="text-xs uppercase tracking-[0.24em] text-zinc-500">
             {t('footer.rights')} {year}
           </div>
+          {user?.is_superuser ? (
+            <p className="text-xs leading-5 text-zinc-500">
+              {t('footer.analytics')}{' '}
+              <Link href="/stats" className="text-zinc-300 underline decoration-white/20 underline-offset-4">
+                {t('footer.stats')}
+              </Link>
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap gap-3 text-sm">

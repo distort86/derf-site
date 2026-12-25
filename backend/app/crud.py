@@ -193,11 +193,20 @@ async def list_events(lang: Optional[str] = None) -> List[dict]:
                     "start_at": event.start_at.isoformat() if event.start_at else None,
                     "ticket_url": event.ticket_url,
                     "source_url": event.source_url,
+                    "directions_url": event.directions_url,
+                    "image_url": event.image_url,
                     "is_cancelled": event.is_cancelled,
                     "description": getattr(translation, "description", None),
                 }
             )
         return items
+
+
+async def get_event_by_id(event_id: int, lang: Optional[str] = None) -> Optional[dict]:
+    for item in await list_events(lang=lang):
+        if item["id"] == event_id:
+            return item
+    return None
 
 
 async def save_media_item(item: MediaItem) -> MediaItem:
@@ -380,13 +389,14 @@ async def seed_default_content() -> None:
             "alt_text": "D.E.R.F. live performance",
             "caption": "Live performance",
             "lang": "en",
-            "is_featured": True,
+            "is_featured": False,
         },
     ]
     site_link_seed = [
         {"key": "vk", "label": "VK", "url": "https://vk.com/derfmusic", "sort_order": 0},
         {"key": "youtube", "label": "YouTube", "url": "https://www.youtube.com/@D_E_R_F", "sort_order": 1},
         {"key": "vk-video", "label": "VK Video", "url": "https://vkvideo.ru/@derfmusic/all", "sort_order": 2},
+        {"key": "tiktok", "label": "TikTok", "url": "https://www.tiktok.com/@derfmusic", "sort_order": 4},
         {"key": "bandlink", "label": "Band.link", "url": "https://band.link/UXd3W", "sort_order": 3},
     ]
     site_setting_seed = [
@@ -469,26 +479,172 @@ async def seed_default_content() -> None:
 
         for seed in site_link_seed:
             result = await session.exec(select(SiteLink).where(SiteLink.key == seed["key"]))
-            link = result.first()
-            if not link:
-                link = SiteLink(**seed)
-            else:
-                link.label = seed["label"]
-                link.url = seed["url"]
-                link.sort_order = seed["sort_order"]
-                link.is_active = True
-            session.add(link)
-            await session.commit()
+            if result.first() is None:
+                session.add(SiteLink(**seed))
+                await session.commit()
 
         for seed in site_setting_seed:
             result = await session.exec(
                 select(SiteSetting).where(SiteSetting.key == seed["key"], SiteSetting.lang == seed["lang"])
             )
-            setting = result.first()
-            if not setting:
-                setting = SiteSetting(**seed)
+            if result.first() is None:
+                session.add(SiteSetting(**seed))
+                await session.commit()
+
+    await import_curated_shows_from_json()
+
+
+def _curated_shows_path():
+    from pathlib import Path
+
+    return Path(__file__).resolve().parent.parent / "data" / "shows_curated.json"
+
+
+async def import_curated_shows_from_json(path=None) -> int:
+    """Merge concert rows from backend/data/shows_curated.json (idempotent)."""
+    import json
+
+    file_path = path or _curated_shows_path()
+    if not file_path.is_file():
+        return 0
+    curated = json.loads(file_path.read_text(encoding="utf-8"))
+    updated = 0
+    for row in curated:
+        translations = row.get("translations") or {}
+        en = translations.get("en") or {}
+        await upsert_event_record(
+            start_at=datetime.fromisoformat(row["start_at"]),
+            venue=row["venue"],
+            city=row.get("city"),
+            ticket_url=row.get("ticket_url"),
+            source_url=row.get("source_url"),
+            directions_url=row.get("directions_url"),
+            image_url=row.get("image_url"),
+            is_cancelled=row.get("is_cancelled", False),
+            default_title=en.get("title") or row["venue"],
+            translations={
+                lang: {"title": payload.get("title"), "description": payload.get("description")}
+                for lang, payload in translations.items()
+            },
+        )
+        updated += 1
+    return updated
+
+
+async def upsert_event_record(
+    *,
+    start_at: datetime,
+    venue: str,
+    city: Optional[str],
+    ticket_url: Optional[str],
+    source_url: Optional[str],
+    directions_url: Optional[str],
+    image_url: Optional[str],
+    is_cancelled: bool,
+    default_title: str,
+    translations: dict[str, dict],
+) -> Event:
+    async with AsyncSessionLocal() as session:
+        result = await session.exec(select(Event).where(Event.start_at == start_at, Event.venue == venue))
+        event = result.first()
+        if not event:
+            event = Event(
+                title=default_title,
+                venue=venue,
+                city=city,
+                start_at=start_at,
+                ticket_url=ticket_url,
+                source_url=source_url,
+                directions_url=directions_url,
+                image_url=image_url,
+                is_cancelled=is_cancelled,
+            )
+            session.add(event)
+        else:
+            event.title = default_title
+            event.city = city
+            event.ticket_url = ticket_url
+            event.source_url = source_url
+            event.directions_url = directions_url
+            event.image_url = image_url
+            event.is_cancelled = is_cancelled
+            session.add(event)
+        await session.commit()
+        await session.refresh(event)
+
+        for lang, payload in translations.items():
+            title = payload.get("title") or default_title
+            description = payload.get("description")
+            tr_result = await session.exec(
+                select(EventTranslation).where(EventTranslation.event_id == event.id, EventTranslation.lang == lang)
+            )
+            translation = tr_result.first()
+            if not translation:
+                session.add(
+                    EventTranslation(event_id=event.id, lang=lang, title=title, description=description)
+                )
             else:
-                setting.value = seed["value"]
-                setting.is_active = True
-            session.add(setting)
+                translation.title = title
+                translation.description = description
+                session.add(translation)
             await session.commit()
+        return event
+
+
+async def update_event_by_id(
+    event_id: int,
+    *,
+    title: Optional[str] = None,
+    venue: Optional[str] = None,
+    city: Optional[str] = None,
+    start_at: Optional[datetime] = None,
+    ticket_url: Optional[str] = None,
+    source_url: Optional[str] = None,
+    directions_url: Optional[str] = None,
+    image_url: Optional[str] = None,
+    is_cancelled: Optional[bool] = None,
+    translations: Optional[dict[str, dict]] = None,
+) -> Optional[Event]:
+    async with AsyncSessionLocal() as session:
+        result = await session.exec(select(Event).where(Event.id == event_id))
+        event = result.first()
+        if not event:
+            return None
+        if title is not None:
+            event.title = title
+        if venue is not None:
+            event.venue = venue
+        if city is not None:
+            event.city = city
+        if start_at is not None:
+            event.start_at = start_at
+        if ticket_url is not None:
+            event.ticket_url = ticket_url
+        if source_url is not None:
+            event.source_url = source_url
+        if directions_url is not None:
+            event.directions_url = directions_url
+        if image_url is not None:
+            event.image_url = image_url
+        if is_cancelled is not None:
+            event.is_cancelled = is_cancelled
+        session.add(event)
+        await session.commit()
+
+        if translations:
+            for lang, payload in translations.items():
+                tr_result = await session.exec(
+                    select(EventTranslation).where(EventTranslation.event_id == event.id, EventTranslation.lang == lang)
+                )
+                translation = tr_result.first()
+                if not translation:
+                    translation = EventTranslation(event_id=event.id, lang=lang)
+                    session.add(translation)
+                if payload.get("title") is not None:
+                    translation.title = payload["title"]
+                if payload.get("description") is not None:
+                    translation.description = payload["description"]
+                session.add(translation)
+            await session.commit()
+        await session.refresh(event)
+        return event

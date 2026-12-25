@@ -3,6 +3,7 @@ import { appWithTranslation } from 'next-i18next'
 import nextI18NextConfig from '../../next-i18next.config'
 
 import '../styles/globals.css'
+import Analytics from '../components/Analytics'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { AuthProvider } from '../context/AuthContext'
@@ -38,6 +39,7 @@ function App({ Component, pageProps }) {
   return (
     <AuthProvider>
       <SiteSettingsProvider>
+        <Analytics />
         <AppShell Component={Component} pageProps={pageProps} />
       </SiteSettingsProvider>
     </AuthProvider>
