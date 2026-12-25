@@ -133,7 +133,17 @@ PYTHONPATH=tools python3 tools/upload_short/verify_wave_captions.py \
 
 Checks ledger / `publish-log.jsonl` URLs and (for Instagram) the logged-in Safari tab. Run before `sync-ledger`.
 
-## Validate secrets (no values printed)
+## VK clip audit (metrics + wall)
+
+After publish, with a logged-in **Safari** tab on `vk.ru/derfmusic`:
+
+```bash
+PYTHONPATH=tools brand/short-clips/.venv/bin/python tools/upload_short/vk_clip_audit.py -211531138_456239209
+```
+
+Refreshes `VK_UPLOAD_TOKEN` in `upload-short.env`, prints views/likes, whether the clip appeared on the last N wall posts, and whether `video.get` listed it among recent group videos.
+
+## Validate secrets (no values published)
 
 ```bash
 brand/short-clips/.venv/bin/python tools/upload_short/validate_upload_secrets.py

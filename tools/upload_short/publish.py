@@ -108,7 +108,10 @@ def _live_upload(
 
             return publish_tiktok_from_safari(Path(file_path), caption)
         if use_studio != "never" and (
-            "scope_not_authorized" in message
+            "creator inbox" in message
+            or "inbox id" in message
+            or "send_to_user_inbox" in message
+            or "scope_not_authorized" in message
             or "creator info failed" in message
             or "scope required" in message
             or "401" in message

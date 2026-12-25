@@ -208,12 +208,23 @@ class TikTokClient:
             status = str(payload.get("status") or "")
             if status == "FAILED":
                 raise UploadError(f"TikTok publish failed: {payload.get('fail_reason') or status}")
+            if status == "SEND_TO_USER_INBOX":
+                raise UploadError(
+                    "TikTok API sent the video to the creator inbox (sandbox / unaudited app). "
+                    "Do not wait for a phone notification — re-upload with publish_tiktok_from_safari "
+                    "or TIKTOK_USE_STUDIO=always."
+                )
             if status != "PUBLISH_COMPLETE":
                 return False
             ids = payload.get("publicaly_available_post_id") or []
             if not ids:
                 raise UploadError("TikTok publish completed without a public video id")
             video_id = str(ids[0])
+            if video_id.startswith("v_inbox"):
+                raise UploadError(
+                    "TikTok publish returned an inbox id, not a public item_id. "
+                    "Use publish_tiktok_from_safari for the wave."
+                )
             return True
 
         wait_until(

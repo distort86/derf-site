@@ -106,7 +106,10 @@ def main() -> int:
       print(f"{platform}: secrets present")
   vk = (os.environ.get("VK_UPLOAD_TOKEN") or "").strip()
   kind = _vk_token_kind(vk)
-  if kind not in ("clips_ok", "missing", "community_group_token"):
+  refresh_kinds = {"community_group_token"} | {
+    k for k in (kind,) if k.startswith("error_") or k.startswith("shortVideo_blocked_")
+  }
+  if kind in refresh_kinds or kind not in ("clips_ok", "missing"):
     try:
       from upload_short.vk_safari_token import read_vk_user_token_from_safari, sync_vk_upload_token_to_env
 

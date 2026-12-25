@@ -45,12 +45,15 @@ Operator + agent checklist. Canonical skill: `SKILL.md`.
 - **Not** a wall post; **not** «Показать на главной сообщества» (Time of Requital lesson).
 - `VK_UPLOAD_TOKEN` from «Работа с API» = **community_group_token** → error 27. Use:
   - `python3 tools/upload_short/vk_bg_upload_clip.py <mp4> <caption.json>` — user token from **background Safari** tab `vk.ru/derfmusic` via `vk-bg-tab.applescript` (no `activate`), `wallpost=0` in API.
+- **`wallpost=0`:** clip is public at `vkvideo.ru/clip-…` and in `video.get`, but **not** attached to the community wall and often **missing** from `video.get?owner_id=-group&count=N` (short_video). Audit: `python3 tools/upload_short/vk_clip_audit.py -211531138_<id>`.
 - Story alongside clip is OK.
 
 ## TikTok
 
 - Prefer CLI `upload-short` / `publish-today`. Scopes: `user.info.basic`, `video.upload`, `video.manage` — no `video.publish`.
-- On `invalid_grant`: repair token only if owner allows localhost OAuth; **no** foreground TikTok Studio unless owner asks.
+- **Sandbox / unaudited app:** Content Posting API may finish with **`SEND_TO_USER_INBOX`** (no phone notification). Do **not** treat that as a published wave row — CLI now errors and falls back to **`publish_tiktok_from_safari`**, which returns a real `item_id` from Studio search.
+- **0 views / ~1% For You** on an existing Studio post: same fix as 24 Dec — **`publish_tiktok_from_safari`**, delete the stale duplicate in Studio, update `ledger.jsonl` + `publish-log.jsonl`.
+- On `invalid_grant`: `tools/upload_short/tiktok_login.py` (Safari OAuth); **no** foreground TikTok Studio unless owner asks.
 - Clear default filename in Studio description before typing caption (Memory left `01-memory` prefix; Time of Requital left `01-time-of-requital`).
 - **`publish_tiktok_from_safari`:** uses `Caption.studio_single_line_caption()` — one line only (multi-line WebKit `insertText` → Studio «Something went wrong»). Wave text from `seo.py` `platforms.tiktok.description`; do not paste hashtag-only seed captions.
 - **Caption hygiene:** seed Studio posts (21 Dec 2025) often have **hashtags only** — no song/VK link. Per-wave TikTok body = `D.E.R.F. — {song}, {context}` + VK link + tags (`seo.py`). Duplicate «D.E.R.F. — Song Song —» avoided when description already starts with the song name (`caption.py` `studio_single_line_caption`).

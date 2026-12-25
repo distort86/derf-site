@@ -160,6 +160,36 @@ def _patch_tiktok_uploader() -> None:
     tu.complete_upload_form = complete_upload_form
 
 
+def _studio_search_hint(caption: Caption) -> str:
+    title = (caption.title or "").strip()
+    if "—" in title:
+        tail = title.split("—", 1)[-1].strip()
+        if tail:
+            return tail.split(".", 1)[0].strip() or tail[:40]
+    body = (caption.description or "").strip()
+    return body.split(",", 1)[0].strip()[:60] or "D.E.R.F."
+
+
+def resolve_studio_video_id(search_hint: str, *, exclude: frozenset[str] | None = None) -> str:
+    """Read the newest Studio post id matching ``search_hint`` (Playwright + Safari cookies)."""
+    from playwright.sync_api import sync_playwright
+
+    from upload_short.tiktok_studio_manage import list_video_ids_filtered
+
+    blocked = exclude or frozenset()
+    with sync_playwright() as playwright:
+        browser = playwright.webkit.launch(headless=True)
+        context = browser.new_context(viewport={"width": 1440, "height": 900})
+        context.add_cookies(tiktok_uploader_cookies())
+        page = context.new_page()
+        ids = list_video_ids_filtered(page, search_hint)
+        browser.close()
+    for vid in ids:
+        if vid not in blocked:
+            return vid
+    raise UploadError(f"TikTok Studio list has no new post for search {search_hint!r}")
+
+
 def publish_tiktok_from_safari(file_path: Path, caption: Caption) -> UploadResult:
     """Upload via TikTok Studio using Safari session cookies (Playwright webkit, headless)."""
     from tiktok_uploader.upload import upload_video
@@ -187,7 +217,9 @@ def publish_tiktok_from_safari(file_path: Path, caption: Caption) -> UploadResul
     )
     if failed:
         raise UploadError("TikTok Safari/Studio upload failed (see logs); clip may be draft in Studio")
+    hint = _studio_search_hint(caption)
+    video_id = resolve_studio_video_id(hint)
     return UploadResult(
-        id="studio-safari",
-        url="https://www.tiktok.com/@derfmusic",
+        id=video_id,
+        url=f"https://www.tiktok.com/@derfmusic/video/{video_id}",
     )

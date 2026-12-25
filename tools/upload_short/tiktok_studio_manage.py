@@ -85,6 +85,28 @@ def confirm_delete_dialog(page: Page) -> None:
     time.sleep(5)
 
 
+def list_video_ids_filtered(page: Page, search: str) -> list[str]:
+    """Return ``item_id`` strings from Studio post search, newest first."""
+    open_posts_filtered(page, search)
+    ids = page.evaluate(
+        """() => {
+        return [...document.querySelectorAll('a[href*="/video/"]')]
+          .map((a) => {
+            const m = a.href.match(/\\/video\\/(\\d+)/);
+            return m ? m[1] : "";
+          })
+          .filter(Boolean);
+    }"""
+    )
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for vid in ids:
+        if vid not in seen:
+            seen.add(vid)
+            ordered.append(vid)
+    return ordered
+
+
 def delete_video_by_id(page: Page, video_id: str, *, search_hint: str) -> bool:
     open_posts_filtered(page, search_hint)
     if page.locator(f'a[href*="{video_id}"]').count() == 0:
