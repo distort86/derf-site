@@ -13,3 +13,7 @@
 {"reject_scope": "song_on_source", "source_url": "https://vkvideo.ru/video-211531138_456239075", "song": "Hideout -- 2024-10-27", "rejected_at": "2026-12-26", "note": "owner: Money Honey 2024-10-27 — сцена хорошая, исполнение кривовато; не резать эту запись снова"}
 {"clip_uid": "718d2acee77d6470", "source_url": "https://vkvideo.ru/video-211531138_456239076", "start_sec": 80, "duration_sec": 35, "song": "Hideout — 2024-11-17", "rejected_at": "2026-12-26", "note": "owner preview: неудачное исполнение (Fish Fabrique 2024-11-17)"}
 {"reject_scope": "song_on_source", "source_url": "https://vkvideo.ru/video-211531138_456239076", "song": "Hideout — 2024-11-17", "rejected_at": "2026-12-26", "note": "owner: плохой vocal take — не предлагать эту запись"}
+{"reject_scope": "song_rotation_skip", "song": "Over'n'Over", "rejected_at": "2026-12-26", "note": "owner: skip Over'n'Over for 26.12; Ionoteka takes exhausted"}
+{"clip_uid": "ec7ea23cc63b7c11", "source_url": "https://vkvideo.ru/video-211531138_456239080", "start_sec": 26, "duration_sec": 35, "song": "Over & Over -- 2024-11-17", "rejected_at": "2026-12-26", "note": "owner: тот же слабый Fish Fabrique 17.11 — не использовать"}
+{"reject_scope": "song_on_source", "source_url": "https://vkvideo.ru/video-211531138_456239080", "song": "Over & Over -- 2024-11-17", "rejected_at": "2026-12-26", "note": "Fish Fabrique 2024-11-17 gig — weak takes"}
+{"reject_scope": "song_rotation_skip", "song": "Over & Over -- 2024-11-17", "rejected_at": "2026-12-26", "note": "skip Fish Fabrique 17.11 rotation row for 26.12"}

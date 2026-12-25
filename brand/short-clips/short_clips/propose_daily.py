@@ -209,6 +209,9 @@ def propose_daily(
             skipped.append({"song": song, "reason": str(clip.get("decision_reason") or "skipped")})
             continue
         if clip.get("needs_decision") or clip.get("start_sec") is None:
+            if not source_url:
+                skipped.append({"song": song, "reason": clip.get("decision_reason") or "no eligible source"})
+                continue
             if _full_show_blocks_hook(policy, offsets, candidates_by_url, source_url, song):
                 skipped.append(
                     {

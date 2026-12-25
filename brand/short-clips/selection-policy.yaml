@@ -64,6 +64,13 @@ deprioritized_events:
       - Свежесть Фест
       - Svezhest Fest
       - Fish Fabrique, 2026-12-19
+  - name: Fish Fabrique Nouvelle 2024-11-17
+    date: "2024-11-17"
+    unmixed_live: true
+    match:
+      - Fish Fabrique Nouvelle
+      - Fish Fabrique
+# Owner 2026-12-26: weak room takes; deprioritize below Ionoteka/Jam Fest (rejections in rejected-clips.jsonl).
 strategy_order:
   - hook_window_manual
   - setlist_offset
