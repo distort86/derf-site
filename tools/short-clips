@@ -2,6 +2,13 @@
 # Run brand/short-clips CLI from the repository root.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [[ ! -f "${ROOT}/brand/short-clips/short_clips/publish_today.py" ]]; then
+  echo "short-clips: daily automation is missing on this git branch." >&2
+  echo "  git fetch origin feature/daily-shorts-automation" >&2
+  echo "  git checkout feature/daily-shorts-automation" >&2
+  echo "Do not git reset feature/daily-shorts-automation to main/issue-* (strips publish-today, verify, safari-bg)." >&2
+  exit 2
+fi
 export PYTHONPATH="${ROOT}/brand/short-clips:${ROOT}/tools:${PYTHONPATH:-}"
 DERF_UPLOAD_ENV="${HOME}/.config/derf/upload-short.env"
 if [[ -f "${DERF_UPLOAD_ENV}" ]]; then

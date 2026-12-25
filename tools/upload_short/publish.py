@@ -134,7 +134,12 @@ def _upload_vk(
         ).upload(file_path, caption, cover)
     except UploadError as exc:
         message = str(exc).lower()
-        if "group auth" in message or "group authorization" in message:
+        if (
+            "group auth" in message
+            or "group authorization" in message
+            or "access_token has expired" in message
+            or "user authorization failed" in message
+        ):
             from upload_short.vk_bg_upload_clip import upload_vk_clip_from_safari
             import json
             import tempfile
@@ -149,6 +154,10 @@ def _upload_vk(
                 cap_path = handle.name
             try:
                 out = upload_vk_clip_from_safari(Path(file_path), Path(cap_path))
+                from upload_short.vk_safari_token import sync_vk_upload_token_to_env
+                from upload_short.vk_bg_upload_clip import safari_vk_user_token
+
+                sync_vk_upload_token_to_env(safari_vk_user_token())
             finally:
                 Path(cap_path).unlink(missing_ok=True)
             return UploadResult(id=str(out["id"]), url=str(out["url"]))

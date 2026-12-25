@@ -106,6 +106,16 @@ def main() -> int:
       print(f"{platform}: secrets present")
   vk = (os.environ.get("VK_UPLOAD_TOKEN") or "").strip()
   kind = _vk_token_kind(vk)
+  if kind not in ("clips_ok", "missing", "community_group_token"):
+    try:
+      from upload_short.vk_safari_token import read_vk_user_token_from_safari, sync_vk_upload_token_to_env
+
+      sync_vk_upload_token_to_env(read_vk_user_token_from_safari(reload=True))
+      vk = (os.environ.get("VK_UPLOAD_TOKEN") or "").strip()
+      kind = _vk_token_kind(vk)
+      notes.append("refreshed VK_UPLOAD_TOKEN from Safari vk.ru/derfmusic tab")
+    except Exception as exc:
+      print(f"vk safari refresh failed: {exc}", file=sys.stderr)
   print(f"vk token kind: {kind}")
   if kind == "community_group_token":
     print(

@@ -28,7 +28,9 @@ class UploadError(RuntimeError):
 
 def default_upload_command() -> list[str]:
     """Return the argv prefix that runs the repository upload-short CLI."""
-    return [sys.executable, str(DEFAULT_UPLOAD_CLI)]
+    if DEFAULT_UPLOAD_CLI.is_file():
+        return [str(DEFAULT_UPLOAD_CLI)]
+    return [sys.executable, "-m", "upload_short"]
 
 
 def upload_short(

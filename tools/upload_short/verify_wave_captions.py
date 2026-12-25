@@ -85,6 +85,8 @@ def _ledger_urls(set_dir: Path, clip_uid: str | None) -> dict[str, str]:
 
 
 def _fetch_public_snippet(url: str, needle: str, forbidden: str | None) -> dict[str, Any]:
+    if "vkvideo.ru" in url:
+        url = url.replace("https://vkvideo.ru/", "https://vk.ru/")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (derf-wave-verify)"})
     try:
         with urllib.request.urlopen(req, timeout=25) as resp:
