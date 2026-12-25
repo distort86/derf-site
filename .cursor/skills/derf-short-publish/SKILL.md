@@ -49,7 +49,7 @@ Skip any **song already on TikTok** from `ledger.jsonl` (same gallery master fam
 
 `repeat_song_days` = **`eligible_song_count`** from `./tools/short-clips sync-catalog` (now **13**). Same **normalized song title** cannot be the daily anchor again until that many calendar days after the last ledger date — **including another concert master** (yesterday Memory + today Memory on a different VK file is not OK). Align yaml when `eligible_song_count` drifts. Same `clip_uid` and TikTok VK master+song pairs are separate guards.
 
-Failed owner previews go to **`rejected-clips.jsonl`** as one **window** (`clip_uid`) — default: `propose-daily` tries another in-point on the **same** `source_url`. Whole **take** only when the owner явно отверг всю запись: `reject_scope: song_on_source` + `source_url` + `song`.
+Failed owner previews go to **`brand/short-clips/rejected-clips.jsonl`** as one **window** (`clip_uid`) — default: `propose-daily` tries another in-point on the **same** `source_url`. Whole **take** only when the owner явно отверг всю запись: `reject_scope: song_on_source` + `source_url` + `song`. **Commit this file to git** after every owner rejection (`song_rotation_skip` / `song_on_source` included); local-only rows are lost on branch switches and the agent will re-propose dead windows (e.g. Over'n'Over Ionoteka 37 s). Before `propose-daily` on a new day, read the tail of `rejected-clips.jsonl` — not chat memory alone.
 
 ## Daily owner dialog
 
