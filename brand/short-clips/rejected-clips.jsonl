@@ -17,3 +17,5 @@
 {"clip_uid": "ec7ea23cc63b7c11", "source_url": "https://vkvideo.ru/video-211531138_456239080", "start_sec": 26, "duration_sec": 35, "song": "Over & Over -- 2024-11-17", "rejected_at": "2026-12-26", "note": "owner: тот же слабый Fish Fabrique 17.11 — не использовать"}
 {"reject_scope": "song_on_source", "source_url": "https://vkvideo.ru/video-211531138_456239080", "song": "Over & Over -- 2024-11-17", "rejected_at": "2026-12-26", "note": "Fish Fabrique 2024-11-17 gig — weak takes"}
 {"reject_scope": "song_rotation_skip", "song": "Over & Over -- 2024-11-17", "rejected_at": "2026-12-26", "note": "skip Fish Fabrique 17.11 rotation row for 26.12"}
+{"clip_uid": "c881ff976edd4458", "source_url": "https://vkvideo.ru/video-211531138_456239065", "start_sec": 80, "duration_sec": 35, "song": "Das Licht", "rejected_at": "2026-12-26", "note": "owner preview: не попадаем по вокалу (Money Honey 2024-10-27, 80s)"}
+{"reject_scope": "song_on_source", "source_url": "https://vkvideo.ru/video-211531138_456239065", "song": "Das Licht", "rejected_at": "2026-12-26", "note": "owner: Money Honey 2024-10-27 — вокал не в попадание; не резать эту запись"}
