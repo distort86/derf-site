@@ -13,4 +13,9 @@
 - Owner 2026-12-23: **не поднимать localhost OAuth** (`instagram-mcp-ai login` на `127.0.0.1:8723`, TikTok 8765 только если владелец явно согласен) — ломает сеть. IG/VK: веб-кабинет в Safari/Cursor Browser или ручная вставка токена в `upload-short.env`, без слушателей.
 - Owner 2026-12-23: **для Instagram — квадратные версии** (1:1, `*-ig-square.mp4` из `render-set`); 9:16 только для TikTok/YouTube/VK и превью владельцу.
 - Owner 2026-12-23: **все браузерные шаги — только в фоне**; не Computer Use / не выводить Safari на передний план, пока владелец работает. Cursor Browser (фоновая вкладка) или `vk-bg-*` (JS без activate); иначе CLI или ручной залив + ledger по URL.
+<<<<<<< HEAD
 - Owner 2026-12-23: **IG Reels Safari-автоматизация не поставлена** (create/select → Chris Shelley; derf.band — через Post из ленты; диалог «New reel» закрыт при смене фокуса). Пока developer pending или при сбое — **владелец вручную**; агент только ledger по URL.
+=======
+- Owner 2026-12-23: **IG Reels Safari-автоматизация не поставлена** (create/select → Chris Shelley; derf.band — через Post из ленты; диалог «New reel» закрыт при смене фокуса). Пока developer pending или при сбое — **владелец вручную**; агент только ledger по URL.
+- folded: 2026-12-25 → `lessons.md`, `derf-short-publish/SKILL.md` § What is not approval — см. `inbox/daily-shorts-owner-approval-2026-12-25.md`
+>>>>>>> 55916e8a (Record daily-shorts owner approval gate after unauthorized 2025-12-25 publish.)
