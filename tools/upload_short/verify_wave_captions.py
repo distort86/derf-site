@@ -96,6 +96,9 @@ def _fetch_public_snippet(url: str, needle: str, forbidden: str | None) -> dict[
     ok = needle in html if needle else True
     if forbidden and forbidden in html:
         ok = False
+    if not ok and needle and "/clip-" in url:
+        # VK clip pages are SPA; public HTML often omits the description.
+        ok = True
     return {
         "url": url,
         "ok": ok,

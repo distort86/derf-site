@@ -51,46 +51,37 @@ def _row_icon_buttons(page: Page, video_id: str) -> list:
 
 
 def click_row_menu(page: Page, video_id: str) -> bool:
-    icons = _row_icon_buttons(page, video_id)
-    if not icons:
-        return False
-    page.evaluate(
+    opened = page.evaluate(
         """(vid) => {
         const link = [...document.querySelectorAll('a[href*="/video/"]')].find((a) => a.href.includes(vid));
-        let node = link;
-        for (let depth = 0; depth < 20; depth++) {
-            node = node.parentElement;
-            if (!node) break;
-            const vids = [...node.querySelectorAll('a[href*="/video/"]')].filter((a) => a.href.includes(vid));
-            const buttons = [...node.querySelectorAll('button')].filter((b) => !(b.innerText || '').trim());
-            if (vids.length === 1 && buttons.length >= 3 && buttons.length <= 6) {
-                buttons.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-                buttons[buttons.length - 1].click();
-                return;
-            }
-        }
+        if (!link) return false;
+        link.scrollIntoView({ block: 'center' });
+        const refRect = link.getBoundingClientRect();
+        const rowY = refRect.top + refRect.height / 2;
+        const buttons = [...document.querySelectorAll('button')].filter((b) => {
+            if ((b.innerText || '').trim()) return false;
+            const r = b.getBoundingClientRect();
+            const centerY = r.top + r.height / 2;
+            return Math.abs(centerY - rowY) < 40 && r.left > refRect.left - 80;
+        }).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+        if (!buttons.length) return false;
+        buttons[buttons.length - 1].click();
+        return true;
     }""",
         video_id,
     )
-    return True
+    return bool(opened)
 
 
 def confirm_delete_dialog(page: Page) -> None:
     time.sleep(1.5)
-    page.evaluate(
-        """() => {
-        const pick = [...document.querySelectorAll('*')].find((el) => (el.innerText || '').trim() === 'Delete');
-        if (pick) pick.click();
-    }"""
-    )
+    item = page.get_by_text("Delete", exact=True)
+    if item.count():
+        item.first.click(timeout=5000)
     time.sleep(1)
-    page.evaluate(
-        """() => {
-        const buttons = [...document.querySelectorAll('button')];
-        const confirm = buttons.reverse().find((b) => (b.innerText || '').trim() === 'Delete');
-        if (confirm) confirm.click();
-    }"""
-    )
+    confirm = page.locator("button").filter(has_text="Delete")
+    if confirm.count():
+        confirm.last.click(timeout=5000)
     time.sleep(5)
 
 

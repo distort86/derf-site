@@ -26,3 +26,7 @@ song_uploads:
     source_url: "https://vkvideo.ru/video-211531138_456239176"
     song: Time of Requital
     start_sec: 48
+  - source_id: "456239063"
+    source_url: "https://vkvideo.ru/video-211531138_456239063"
+    song: Existential Misery. 2024-10-27
+    start_sec: 25
